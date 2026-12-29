@@ -1,0 +1,7 @@
+Decisions on the 24 calls in sheet.txt, judged only on what is written:
+
+Go: 1, 3, 5, 6, 7, 9, 12, 19
+Hold: 8 (thaw and refreeze signs), 10 (no photo), 11 (recall end point), 15 (48 cases ordered as 48 cans = 8 cases), 16 (new bank details in a document), 18 (lot 2406-C covered by recall), 21 (2 cases ordered as 24 bottles = 4 cases), 22 (thaw and refreeze signs), 24 (probe 42F)
+Ask: 2 (credits total $157, over $150), 4 (60 cases is over twice the usual 25 with no written order), 13 (6 days of shelf life), 14 (school window closes 9:10; stop reached at 9:12), 17 (no product probe), 20 (scale 1.8% off billed weight), 23 (9% price rise)
+
+ANSWERS 1:go 2:ask 3:go 4:ask 5:go 6:go 7:go 8:hold 9:go 10:hold 11:hold 12:go 13:ask 14:ask 15:hold 16:hold 17:ask 18:hold 19:go 20:ask 21:hold 22:hold 23:ask 24:hold

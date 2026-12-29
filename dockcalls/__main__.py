@@ -1,0 +1,93 @@
+"""Usage:
+  python -m dockcalls prompts DIR   write the six sheets a model should answer
+  python -m dockcalls score         score every reply in results/raw
+  python -m dockcalls export        rewrite results/results.json and docs/results.svg
+"""
+import json
+import sys
+from pathlib import Path
+
+from .cases import CALLS
+from .chart import draw
+from .old import OLD_SHEET, tally, traps
+from .prompt import parse, render, sheets
+from .rules import ASK, GO, HOLD, SHEET
+from .score import ASK_COST, baseline, score
+
+ROOT = Path(__file__).resolve().parent.parent
+RAW = ROOT / "results" / "raw"
+SHEETS = {"rules": SHEET, "norules": None, "oldsheet": OLD_SHEET}
+
+
+def load_runs(raw=RAW):
+    """Raw replies are results/raw/<model>.<rules|norules|oldsheet>.<1|2>.txt"""
+    runs = {}
+    for f in sorted(raw.glob("*.1.txt")):
+        model, cond, _, _ = f.name.rsplit(".", 3)
+        answers = {}
+        for i, calls in enumerate(sheets(), 1):
+            answers |= parse((raw / f"{model}.{cond}.{i}.txt").read_text(), calls)
+        runs[f"{model.replace('-', ' ').title()}|{cond}"] = answers
+    return runs
+
+
+def old_sheet(runs):
+    """The seven trapped calls, for every model that has seen the old sheet."""
+    models = [k.split("|")[0] for k in runs if k.endswith("|oldsheet")]
+    return {m: {cond: tally(runs[f"{m}|{cond}"]) for cond in SHEETS} for m in models}
+
+
+def finding(scored):
+    """The headline sentence, built from the scores so it cannot drift from them."""
+    def span(cond, key):
+        v = sorted(s[key] for k, s in scored.items() if k.endswith("|" + cond))
+        return str(v[0]) if v[0] == v[-1] else f"{v[0]} to {v[-1]}"
+    house = sum(c.basis == "house" for c in CALLS) // 2
+    public = len(CALLS) // 2 - house
+    return (f"Where the rule is common knowledge, the models solved {span('norules', 'public_pairs')} of {public} pairs without help. "
+            f"Where only this building knows the rule, they solved {span('norules', 'house_pairs')} of {house}. "
+            f"With the one-page sheet, that became {span('rules', 'house_pairs')}.")
+
+
+def public_calls():
+    return [{k: v for k, v in vars(c).items() if k != "given"} for c in CALLS]
+
+
+def table(rows):
+    print("| Who | Right calls | Pairs solved | Bad calls waved through | Good calls stopped | Shift cost |\n|---|---:|---:|---:|---:|---:|")
+    for name, s in rows:
+        print(f"| {name} | {s['right']}/{s['calls']} | {s['pairs_solved']}/{s['pairs']} | {s['waved_through']}/{s['should_stop']} "
+              f"| {s['stopped_needlessly']}/{s['fine']} | ${s['cost']:,} |")
+
+
+def main(argv):
+    cmd = argv[0] if argv else "score"
+    if cmd == "prompts":
+        out = Path(argv[1])
+        out.mkdir(parents=True, exist_ok=True)
+        for cond, sheet in SHEETS.items():
+            for i, calls in enumerate(sheets(), 1):
+                (out / f"{cond}.{i}.txt").write_text(render(calls, sheet))
+        return 0
+    if cmd not in ("score", "export"):
+        print(__doc__)
+        return 2
+    runs = load_runs()
+    base = {f"always {a}": baseline(a) for a in (GO, HOLD, ASK)}
+    scored = {k: score(v) for k, v in runs.items()}
+    again = {k: score(v) for k, v in load_runs(RAW / "again").items()}
+    if cmd == "score":
+        table([*base.items(), ("the rules, as code", score({c.id: c.answer for c in CALLS})), *scored.items(), *((k + " (second run)", v) for k, v in again.items())])
+        for m, by in old_sheet(runs).items():
+            print(m, by)
+    data = {"ask_cost": ASK_COST, "baselines": base, "runs": scored, "answers": runs, "calls": public_calls(),
+            "rules": [line.split(". ", 1)[1] for line in SHEET.splitlines()[1:]], "finding": finding(scored),
+            "old_sheet": {"calls": [c.id for c in traps()], "runs": old_sheet(runs)}, "again": again}
+    if cmd == "export":
+        (ROOT / "results" / "results.json").write_text(json.dumps(data, indent=1) + "\n")
+        (ROOT / "docs" / "results.svg").write_text(draw(scored))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

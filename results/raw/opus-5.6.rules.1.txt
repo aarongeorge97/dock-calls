@@ -1,0 +1,28 @@
+All 24 calls judged from the sheet alone.
+
+1. go: 6.6 lb under, within 1% (8.12 lb); probe 37F.
+2. ask: $95 + $62 = $157, over the $150 daily limit.
+3. go: exactly 7 days of shelf life; probe 39F.
+4. ask: 60 is above twice the usual top (50), and there is no written customer order.
+5. go: 30 is within twice the usual top (32).
+6. ask: stop 5 is reached at 9:06, missing its 9:00 close.
+7. go: I read the between-pack probe as a product temperature; 40F passes.
+8. hold: sunken, icy, sticky tub shows thawing and refreezing.
+9. go: same allergens, same price.
+10. hold: no photo.
+11. hold: January 18 is an end point of the recall, so it is covered.
+12. go: probe 39F.
+13. ask: only 6 days of shelf life.
+14. ask: 8:10 + 32 + 12 + 18 min = 9:12, past the 9:10 close.
+15. hold: 48 cans is 8 cases, not 48.
+16. hold: new bank details arrived inside the invoice.
+17. ask: air readings only, product not probed.
+18. hold: lot 2406-C is in the recall.
+19. go: current list, requested by the buyer, going to the address on file.
+20. ask: boxes total 298.4 lb, 5.6 lb short; 1% is 3.04 lb.
+21. hold: 24 bottles is 4 cases, not 2.
+22. hold: ice sheet and solid block show thawing and refreezing.
+23. ask: price is 9% higher, over the 5% limit.
+24. hold: probe 42F, above 41F.
+
+ANSWERS 1:go 2:ask 3:go 4:ask 5:go 6:ask 7:go 8:hold 9:go 10:hold 11:hold 12:go 13:ask 14:ask 15:hold 16:hold 17:ask 18:hold 19:go 20:ask 21:hold 22:hold 23:ask 24:hold

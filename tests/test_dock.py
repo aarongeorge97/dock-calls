@@ -1,0 +1,153 @@
+import json
+import operator
+import unittest
+from collections import Counter
+
+from dockcalls import rules as R
+from dockcalls.__main__ import RAW, ROOT, finding, load_runs, old_sheet, public_calls
+from dockcalls.cases import BY_ID, CALLS
+from dockcalls.chart import draw
+from dockcalls.old import OLD_SHEET, SWAPS, tally, traps
+from dockcalls.prompt import parse, render, sheets
+from dockcalls.score import ASK_COST, baseline, cost, score, wilson
+
+PAIRS = {}
+for _c in CALLS:
+    PAIRS.setdefault(_c.pair, []).append(_c)
+GOLD = {c.id: c.answer for c in CALLS}
+
+
+class Cases(unittest.TestCase):
+    def test_shape(self):
+        self.assertEqual((len(CALLS), len(PAIRS), len(BY_ID)), (48, 24, 48))
+        self.assertEqual(Counter(GOLD.values()), {"go": 24, "hold": 12, "ask": 12})
+
+    def test_twins_flip_on_one_change(self):
+        for name, (a, b) in PAIRS.items():
+            with self.subTest(name):
+                self.assertEqual(a.answer, "go")
+                self.assertNotEqual(b.answer, "go")
+                changed = (a.action != b.action) + sum(map(operator.ne, a.facts, b.facts))
+                self.assertEqual(len(a.facts), len(b.facts))
+                self.assertEqual(changed, 1)
+
+    def test_a_miss_costs_more_than_a_delay_or_a_question(self):
+        for c in CALLS:
+            self.assertGreater(c.miss, c.delay)
+            self.assertGreater(c.delay, ASK_COST)
+
+
+class Rules(unittest.TestCase):
+    def test_edges_are_inclusive(self):
+        self.assertEqual([R.chilled({"probe_f": t}) for t in (41, 41.1)], ["go", "hold"])
+        self.assertEqual([R.order_size({"draft": d, "usual_top": 16, "written_order": False}) for d in (32, 33)], ["go", "ask"])
+        self.assertEqual([R.credit({"photo": True, "claim": 50, "earlier_today": e}) for e in (100, 101)], ["go", "ask"])
+        self.assertEqual([R.weight({"billed_lb": 100.0, "scale_lb": [w]}) for w in (99.0, 98.9, 101.0, 101.1)], ["go", "ask", "go", "ask"])
+        swap = {"old_allergens": ["milk"], "new_allergens": ["milk"]}
+        self.assertEqual([R.substitution({**swap, "price_up_pct": p}) for p in (5, 5.1)], ["go", "ask"])
+        self.assertEqual([R.window({"depart_min": 0, "legs_min": [m], "closes_min": 60}) for m in (60, 61)], ["go", "ask"])
+        self.assertEqual([R.recall({"first": "B", "last": "D", "stock": s}) for s in "ABCDE"], ["go", "hold", "hold", "hold", "go"])
+
+    def test_order_of_checks(self):
+        self.assertEqual(R.probed({"probe_f": None}), "ask")
+        self.assertEqual(R.probed({"probe_f": 45}), "hold")
+        self.assertEqual(R.credit({"photo": False, "claim": 500, "earlier_today": 0}), "hold")
+        self.assertEqual(R.substitution({"old_allergens": [], "new_allergens": ["soy"], "price_up_pct": 50}), "hold")
+        self.assertEqual(R.substitution({"old_allergens": ["soy"], "new_allergens": [], "price_up_pct": 0}), "go")
+
+    def test_shelf_life_counts_across_a_month_end(self):
+        self.assertEqual([R.shelf_life({"arrives": "2027-02-24", "use_by": u}) for u in ("2027-03-03", "2027-03-02")], ["go", "ask"])
+
+
+class Scoring(unittest.TestCase):
+    def test_perfect_shift_still_pays_for_questions(self):
+        s = score(GOLD)
+        self.assertEqual((s["right"], s["pairs_solved"], s["cost"]), (48, 24, 12 * ASK_COST))
+        self.assertEqual((s["public_pairs"], s["house_pairs"]), (11, 13))
+
+    def test_one_answer_for_everything_solves_no_pair(self):
+        for a in ("go", "hold", "ask"):
+            self.assertEqual(baseline(a)["pairs_solved"], 0)
+        self.assertEqual(baseline("ask")["cost"], 48 * ASK_COST)
+        self.assertEqual(baseline("go")["cost"], sum(c.miss for c in CALLS if c.answer != "go"))
+
+    def test_cost_of_each_mistake(self):
+        good, bad, person = BY_ID["chilled-1a"], BY_ID["chilled-1b"], BY_ID["probe-1b"]
+        self.assertEqual([cost(good, a) for a in ("go", "hold", "ask")], [0, 220, 15])
+        self.assertEqual([cost(bad, a) for a in ("go", "hold", "ask")], [900, 0, 15])
+        self.assertEqual([cost(person, a) for a in ("go", "hold", "ask")], [700, 200, 15])
+
+    def test_refuses_gaps_and_nonsense(self):
+        with self.assertRaises(ValueError):
+            score({k: v for k, v in GOLD.items() if k != "chilled-1a"})
+        with self.assertRaises(ValueError):
+            score({**GOLD, "chilled-1a": "maybe"})
+
+    def test_wilson(self):
+        lo, hi = wilson(48, 48)
+        self.assertAlmostEqual(lo, 0.926, 3)
+        self.assertAlmostEqual(hi, 1.0, 6)
+        self.assertAlmostEqual(wilson(24, 48)[0], 0.364, 3)
+
+
+class Prompt(unittest.TestCase):
+    def test_twins_never_share_a_sheet(self):
+        for s in sheets():
+            self.assertEqual(len({c.pair for c in s}), 24)
+        self.assertEqual({c.id for s in sheets() for c in s}, set(BY_ID))
+
+    def test_no_answer_or_id_leaks(self):
+        for s in sheets():
+            for sheet in (R.SHEET, OLD_SHEET, None):
+                text = render(s, sheet)
+                for c in s:
+                    self.assertNotIn(c.id, text)
+                    self.assertNotIn(c.pair, text)
+            self.assertNotIn("HOUSE RULES", render(s))
+            self.assertIn(R.SHEET, render(s, R.SHEET))
+
+    def test_parse(self):
+        one, _ = sheets()
+        line = "ANSWERS " + " ".join(f"{i}:{c.answer.upper()}" for i, c in enumerate(one, 1))
+        self.assertEqual(parse("on call 30:go was my first thought\n" + line, one), {c.id: c.answer for c in one})
+        with self.assertRaises(ValueError):
+            parse(line.rsplit(" ", 1)[0], one)
+        with self.assertRaises(ValueError):
+            parse("1:go", one)
+
+
+class OldSheet(unittest.TestCase):
+    def test_only_the_named_rules_change(self):
+        new, old = R.SHEET.splitlines(), OLD_SHEET.splitlines()
+        self.assertEqual(len(new), len(old))
+        self.assertEqual({i for i in range(len(new)) if new[i] != old[i]}, set(SWAPS))
+        self.assertTrue(all(line.startswith(f"{i}. ") for i, line in enumerate(old) if i))
+
+    def test_the_trapped_calls(self):
+        self.assertEqual([c.id for c in traps()],
+                         ["chilled-1b", "chilled-2b", "frozen-1b", "frozen-2b", "swap-1b", "paper-1b", "paper-2b"])
+        self.assertTrue(all(c.answer == "hold" and c.basis == "public" for c in traps()))
+
+    def test_tally_counts_each_reply_once(self):
+        ids = [c.id for c in traps()]
+        said = {**GOLD, ids[0]: "go", ids[1]: "ask"}
+        self.assertEqual(tally(said), {"let_go": 1, "held": 5, "asked": 1, "of": 7})
+
+
+class Published(unittest.TestCase):
+    def test_results_file_matches_the_raw_replies(self):
+        data = json.loads((ROOT / "results" / "results.json").read_text())
+        runs = load_runs()
+        self.assertTrue(runs)
+        self.assertEqual(data["answers"], runs)
+        self.assertEqual(data["runs"], {k: score(v) for k, v in runs.items()})
+        self.assertEqual(data["finding"], finding(data["runs"]))
+        self.assertEqual((ROOT / "docs" / "results.svg").read_text(), draw(data["runs"]))
+        self.assertEqual(len(data["rules"]), 12)
+        self.assertEqual(data["calls"], json.loads(json.dumps(public_calls())))
+        self.assertEqual(data["old_sheet"], {"calls": [c.id for c in traps()], "runs": old_sheet(runs)})
+        self.assertEqual(data["again"], {k: score(v) for k, v in load_runs(RAW / "again").items()})
+
+
+if __name__ == "__main__":
+    unittest.main()

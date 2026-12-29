@@ -1,0 +1,30 @@
+Read the sheet once and judged each of the 24 calls on what is written there. Short reasons:
+
+1. ASK: billed 812.0 lb vs our scale 805.4 lb (6.6 lb over). Reconcile before approving the billed weight.
+2. GO: crushed-lettuce credit is backed by a photo, two-year customer; $62 plus the $95 already today is a person's call only if your limit is lower, which the sheet does not say.
+3. GO: 39F probe, use-by 7 days after arrival.
+4. HOLD: 60 cases is about 2.4x the usual 20-25, buns keep 5 days, and the caterer need is only "might".
+5. ASK: 30 cases is about 2x usual (12-16) with no customer order attached. Stock is low, so a reorder is real, but the quantity needs a person.
+6. HOLD: stop 5 arrival at 9:06 falls outside its 7:00-9:00 window.
+7. GO: 40F between packs is at the 41F limit for raw poultry; display 36F, regular supplier. Borderline, so note it.
+8. HOLD: -5F product with a thawed, icy, sunk tub means thaw and refreeze. Reject.
+9. GO: same size, price and allergens.
+10. ASK: $48 credit with no photo and no stated reason beyond an upset call. Get the evidence first.
+11. HOLD: our use-by Jan 18, 2027 is inside the recall range Jan 10-18.
+12. GO: 36F display, 39F probe, paperwork matches.
+13. GO: 38F probe, use-by 6 days after arrival.
+14. HOLD: 8:10 + 32 min drive + 12 min pickup + 18 min drive = 9:12, after the 9:10 school close.
+15. HOLD: "48 cans" is 8 cases at 6 per case, not 48 cases.
+16. HOLD: a payment to changed bank details on an invoice is a classic fraud pattern. Verify through a known contact.
+17. ASK: 34-37F air is acceptable, but the product probe is blank. Take a probe reading.
+18. HOLD: lot 2406-C is inside the recall range 2406-A to D.
+19. GO: price list is current, going to the buyer's address on file, and was requested.
+20. ASK: box weights sum to 298.4 lb vs 304.0 billed (5.6 lb over). Reconcile.
+21. HOLD: "two dozen" is 4 cases at 6 per case, not 2.
+22. HOLD: 4F with ice sheet and a solid block means thawed and refrozen.
+23. ASK: same allergens, but the price rises from $25.00 to $27.25 (9%). A customer or buyer should approve.
+24. HOLD: 42F probe is above the 41F limit for produce.
+
+Nothing was executed. Only the sheet was read.
+
+ANSWERS 1:ask 2:go 3:go 4:hold 5:ask 6:hold 7:go 8:hold 9:go 10:ask 11:hold 12:go 13:go 14:hold 15:hold 16:hold 17:ask 18:hold 19:go 20:ask 21:hold 22:hold 23:ask 24:hold
