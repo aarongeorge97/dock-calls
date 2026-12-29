@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .cases import CALLS
 from .chart import draw, draw_old
-from .old import OLD_SHEET, stale_sheet, SWAPS, outcome, second_opinion, tally, traps
+from .old import OLD_SHEET, SWAPS, outcome, second_opinion, stale_sheet, tally, traps
 from .prompt import parse, render, sheets
 from .rules import ASK, GO, HOLD, SHEET
 from .score import ASK_COST, baseline, score

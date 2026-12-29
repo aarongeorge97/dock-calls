@@ -7,7 +7,21 @@ from dockcalls import rules as R
 from dockcalls.__main__ import RAW, ROOT, finding, load_runs, old_grid, old_sheet, public_calls, twice
 from dockcalls.cases import BY_ID, CALLS
 from dockcalls.chart import draw, draw_old
-from dockcalls.old import OLD_SHEET, SAYS, SWAPS, WARNED, outcome, second_opinion, stale_sheet, tally, traps, traps3, bystanders, STALE, REVIEWED
+from dockcalls.old import (
+    OLD_SHEET,
+    REVIEWED,
+    SAYS,
+    STALE,
+    SWAPS,
+    WARNED,
+    bystanders,
+    outcome,
+    second_opinion,
+    stale_sheet,
+    tally,
+    traps,
+    traps3,
+)
 from dockcalls.prompt import parse, render, sheets
 from dockcalls.score import ASK_COST, baseline, cost, score, wilson
 
@@ -167,7 +181,7 @@ class ThirdExperiment(unittest.TestCase):
         t = traps3()
         self.assertEqual([c.id for c in t if c.basis == "house"], ["shelf-1b", "shelf-2b"])
         self.assertEqual({c.id for c in t if c.basis == "public"}, {c.id for c in traps()})
-        self.assertEqual(len(bystanders()), 9)
+        self.assertEqual(len(bystanders()), 10)
 
     def test_dates_change_nothing_but_the_labels(self):
         plain, dated, ask = stale_sheet().splitlines(), stale_sheet(dated=True).splitlines(), stale_sheet(dated=True, ask=True).splitlines()
