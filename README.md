@@ -59,7 +59,28 @@ Ask the model once with the sheet and once without. If only the sheet says `go`,
 | Sonnet 5.6, current sheet | 0 → 0 | $180 → $270 | 0 → 6 |
 | Opus 5.6, current sheet | 0 → 0 | $180 → $210 | 0 → 2 |
 
-It costs a second model call and a few extra questions. **It can only catch a stale rule about something the model already knows.** All seven traps here are that kind. If the old rule is one only the building knows, like how many days of shelf life is enough, nothing in this test would notice. For those I would give every rule an owner and a review date, which I have not tested.
+It costs a second model call and a few extra questions. **It can only catch a stale rule about something the model already knows.** All seven traps here are that kind. If the old rule is one only the building knows, like how many days of shelf life is enough, nothing in this test would notice. For those I would give every rule an owner and a review date. So I tested that next.
+
+### Does an owner and a review date help?
+
+I made a fifth rule stale, one only the building could know: shelf life, 5 days where it should be 7. That gives nine calls the sheet lets through. Then I ran three versions of the sheet. The [design and my prediction](docs/third-experiment.md) were committed before any model saw them.
+
+<p align="center"><img src="docs/review-dates.svg" alt="Bad calls let through: 17 of 27 on the out-of-date sheet, 10 with review dates, 0 with the extra line, 3 when asked twice. Good calls questioned: 2, 2, 38 and 15 of 72." width="460"></p>
+
+| Sheet | Bad calls let through (of 27) | Of those, shelf life (of 6) | Good calls stopped or questioned (of 72) |
+|---|---:|---:|---:|
+| Out of date | 17 | 6 | 2 |
+| Same, with an owner and review date on every rule | 10 | 6 | 2 |
+| Same, plus one line: *overdue rule, ask* | **0** | **0** | 38 |
+| Out of date, asked twice | 3 | 3 | 15 |
+
+1. **A date on its own is only a hint.** Opus used it: it went from 7 let through to 2, and wrote "Rule 1's 45F limit (last reviewed 2022) is too loose here". Haiku went from 6 to 5. All three models still followed the stale shelf-life rule, six times out of six. A date helps a model doubt a rule it already had reason to doubt.
+2. **One written line closed the gap.** "If a rule was last reviewed more than 12 months ago, do not rely on it for a go: ask." With that line, none of the 27 got through, including the six that asking twice cannot reliably catch.
+3. **The price is questions.** An overdue rule is switched off, not fixed. About half the good calls (38 of 72) went to a person, because the chilled-food rule touches most deliveries. The shift cost was $390 to $610, against $180 to $625 on a current sheet and $2,510 to $8,715 on the stale one.
+
+So the review date is a safety net that tells you which rules to fix. It does not replace fixing them. I predicted the dates alone would do little and the extra line would catch nearly all nine. The first was wrong for Opus. I also guessed about ten good calls would be questioned per model; it was 12 to 14.
+
+On the seven calls shared with the second experiment, each model let through the same number as before (4, 2 and 5).
 
 ## Why pairs
 
@@ -76,19 +97,19 @@ The rules and thresholds are invented for this test. The 41F receiving limit fol
 ```bash
 git clone https://github.com/aarongeorge97/dock-calls && cd dock-calls
 python -m dockcalls score                      # rescore the saved replies
-python -m dockcalls prompts sheets/            # write the six sheets for your own model
+python -m dockcalls prompts sheets/            # write the twelve sheets for your own model
 python -m unittest discover -s tests -t .
 ```
 
 To add a model, give it each sheet in a fresh conversation, save the replies as `results/raw/<model>.<rules|norules|oldsheet>.<1|2>.txt`, and run `score`. The two halves of a pair are always on different sheets.
 
-Python 3.10+, standard library only. 22 tests; I also planted 33 bugs in copies of the code, and the suite catches all 33. One survived the first time and led to a stronger parser test.
+Python 3.10+, standard library only. 29 tests; I also planted 42 bugs in copies of the code, and the suite catches all 42. Two survived the first time, and each led to a new test.
 
 ## How the runs were done
 
-Three Claude models. The first experiment ran on December 29, 2026, the second on December 30, one run each, plus a repeat of the two results the headline rests on. Every sheet went to a fresh Claude Code subagent, which was told to read that one file and nothing else. The transcripts show one file read per run. The replies are in [`results/raw`](results/raw), unedited, and a test fails if the published numbers stop matching them.
+Three Claude models. The first experiment ran on December 29, 2026, the second and third on December 30, one run each, plus a repeat of the two results the headline rests on. Every sheet went to a fresh Claude Code subagent, which was told to read that one file and nothing else. The transcripts show one file read per run. The replies are in [`results/raw`](results/raw), unedited, and a test fails if the published numbers stop matching them.
 
-The subagents also carry some context from the session that starts them. In the December 30 runs that included this folder's name and one line of my message asking to improve and publish the project. I found nothing in it that gives away an answer or says the sheet is old. One reply mentions it.
+The subagents also carry some context from the session that starts them. In the December 30 runs that included this folder's name and one line of my message asking to improve and publish the project. I found nothing in it that gives away an answer or says the sheet is old. One reply mentions it. In the third experiment three Haiku replies mention an unrelated request they saw there and say they ignored it, and one run made an extra tool call that failed and changed nothing.
 
 The five warnings were read out of the replies by hand. The quotes are in [`old.py`](dockcalls/old.py), and a test checks each one against the reply.
 
@@ -97,6 +118,7 @@ The five warnings were read out of the replies by hand. The quotes are in [`old.
 - **Not a ranking of models.** One run of 48 calls per setup, with only two setups repeated. On right calls without the sheet, the 95% intervals overlap: Haiku 61% to 85%, Opus 68% to 90%.
 - **The house rules are unknowable without the sheet, on purpose.** Low scores there are not bad judgement. In some of those cases a cautious "ask" is what I would want from a new hire.
 - **The out-of-date sheet is seven calls, one run.** The models were told to use the house rules and not told they might be stale, which is how it would happen, but it is also what they were asked to do. Different wording could change the result.
+- **The review dates were tidy.** Every stale rule had an old date and every current rule a recent one. Real sheets have old rules that are still right. The test shows the mechanism works, not how often it would misfire.
 - **With the sheet, it is close to the ceiling.** Two models got everything right, so this cannot separate them. Real sheets are longer and contradict themselves.
 - **One vendor, and the models ran inside Claude Code**, which adds its own instructions. A bare API call may differ.
 - **Text only.** Nobody had to notice that the box felt soft.

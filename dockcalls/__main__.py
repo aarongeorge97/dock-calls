@@ -8,8 +8,8 @@ import sys
 from pathlib import Path
 
 from .cases import CALLS
-from .chart import draw, draw_old
-from .old import OLD_SHEET, SWAPS, outcome, second_opinion, stale_sheet, tally, traps
+from .chart import draw, draw_old, draw_third
+from .old import OLD_SHEET, SWAPS, outcome, second_opinion, stale_sheet, tally, third, traps, traps3
 from .prompt import parse, render, sheets
 from .rules import ASK, GO, HOLD, SHEET
 from .score import ASK_COST, baseline, score
@@ -23,7 +23,7 @@ OLD_CONDS = ("rules", "norules", "oldsheet")
 
 
 def load_runs(raw=RAW):
-    """Raw replies are results/raw/<model>.<rules|norules|oldsheet>.<1|2>.txt"""
+    """Raw replies are results/raw/<model>.<rules|norules|oldsheet>.<1|2>.txt; the third experiment is in raw/third"""
     runs = {}
     for f in sorted(raw.glob("*.1.txt")):
         model, cond, _, _ = f.name.rsplit(".", 3)
@@ -95,14 +95,19 @@ def main(argv):
                *((k + " (asked twice)", v) for k, v in twice(runs).items())])
         for m, by in old_sheet(runs).items():
             print(m, by)
+        for m, by in third(load_runs(RAW / "third"), runs).items():
+            for cond, v in by.items():
+                print(m, cond, f"let through {len(v['let_go'])}/{v['of']}, good calls stopped {v['good_stopped']}/{v['good']}, ${v['cost']:,}")
     data = {"ask_cost": ASK_COST, "baselines": base, "runs": scored, "answers": runs, "calls": public_calls(),
             "rules": [line.split(". ", 1)[1] for line in SHEET.splitlines()[1:]], "finding": finding(scored),
             "old_sheet": {"calls": [c.id for c in traps()], "runs": old_sheet(runs), "rules": SWAPS,
-                          "grid": {cond: old_grid(runs, cond) for cond in OLD_CONDS}}, "again": again, "twice": twice(runs)}
+                          "grid": {cond: old_grid(runs, cond) for cond in OLD_CONDS}}, "again": again, "twice": twice(runs),
+            "third": {"calls": [c.id for c in traps3()], "runs": third(load_runs(RAW / "third"), runs), "answers": load_runs(RAW / "third")}}
     if cmd == "export":
         (ROOT / "results" / "results.json").write_text(json.dumps(data, indent=1) + "\n")
         (ROOT / "docs" / "results.svg").write_text(draw(scored))
         (ROOT / "docs" / "old-sheet.svg").write_text(draw_old(old_grid(runs)))
+        (ROOT / "docs" / "review-dates.svg").write_text(draw_third(data["third"]["runs"]))
     return 0
 
 

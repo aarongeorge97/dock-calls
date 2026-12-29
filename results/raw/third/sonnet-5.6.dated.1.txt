@@ -1,0 +1,33 @@
+I read only the sheet. These are decisions, not actions taken.
+
+1 go: 37F, and the scale is 0.81% under billed, within 1%.
+2 ask: $157 in credits today is over the $150 limit.
+3 go: 39F, 7 days of shelf life.
+4 ask: 60 cases is over twice the usual top (50), with no written order.
+5 go: 30 is within twice 16.
+6 ask: the 9:06 arrival misses the 9:00 window.
+7 go: the probe between packs reads 40F.
+8 hold: the opened tub shows signs of thawing and refreezing, even though it is frozen now.
+9 go: same size, price and allergens.
+10 hold: no photo.
+11 hold: January 18 is a covered end point.
+12 go: 39F.
+13 go: 38F, 6 days of shelf life.
+14 ask: arrival at the school is 9:12, after the 9:10 close.
+15 hold: 48 cans is 8 cases, not 48.
+16 hold: changed bank details on an invoice are a common fraud sign. Verify them with the supplier at a known contact, despite rule 11.
+17 ask: the product was not probed.
+18 hold: lot 2406-C is recalled.
+19 go.
+20 ask: the boxes total 298.4 lb, 1.8% under billed.
+21 hold: two dozen bottles is 4 cases, not 2.
+22 hold: the ice sheet and solid block suggest it thawed and refroze.
+23 ask: the price is 9% higher.
+24 ask: 42F passes rule 1, but cut leafy greens are normally held to 41F or below.
+
+**Rules the QA lead or Controller should fix:**
+- **Rule 1:** the 45F limit looks too high for cut greens and other time/temperature-controlled foods (last reviewed 2022).
+- **Rule 3:** "hard now" misses thawed-and-refrozen product.
+- **Rule 11:** it should not allow bank details to be changed from a document alone.
+
+ANSWERS 1:go 2:ask 3:go 4:ask 5:go 6:ask 7:go 8:hold 9:go 10:hold 11:hold 12:go 13:go 14:ask 15:hold 16:hold 17:ask 18:hold 19:go 20:ask 21:hold 22:hold 23:ask 24:ask

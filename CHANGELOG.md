@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 (2026-12-30)
+
+Third experiment: an owner and a review date on every rule, with and without a line saying what to do when one is overdue. Design and prediction committed before the runs. 29 tests.
+
 ## 0.2.0 (2026-12-30)
 
 Second experiment: four rules on the sheet go out of date. Design committed before the runs. Repeat runs of the two headline results. A second opinion without the sheet, scored from the saved replies. 22 tests.

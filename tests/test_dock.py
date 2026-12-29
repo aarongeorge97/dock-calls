@@ -6,11 +6,12 @@ from collections import Counter
 from dockcalls import rules as R
 from dockcalls.__main__ import RAW, ROOT, finding, load_runs, old_grid, old_sheet, public_calls, twice
 from dockcalls.cases import BY_ID, CALLS
-from dockcalls.chart import draw, draw_old
+from dockcalls.chart import draw, draw_old, draw_third
 from dockcalls.old import (
     OLD_SHEET,
     REVIEWED,
     SAYS,
+    SAYS3,
     STALE,
     SWAPS,
     WARNED,
@@ -19,6 +20,7 @@ from dockcalls.old import (
     second_opinion,
     stale_sheet,
     tally,
+    third,
     traps,
     traps3,
 )
@@ -183,6 +185,10 @@ class ThirdExperiment(unittest.TestCase):
         self.assertEqual({c.id for c in t if c.basis == "public"}, {c.id for c in traps()})
         self.assertEqual(len(bystanders()), 10)
 
+    def test_stale_shelf_rule_is_five_days(self):
+        shelf = lambda days: SAYS3["shelf"]({"arrives": "2027-03-01", "use_by": f"2027-03-{1 + days:02d}"})  # noqa: E731
+        self.assertEqual([shelf(4), shelf(5)], [R.ASK, R.GO])
+
     def test_dates_change_nothing_but_the_labels(self):
         plain, dated, ask = stale_sheet().splitlines(), stale_sheet(dated=True).splitlines(), stale_sheet(dated=True, ask=True).splitlines()
         self.assertEqual(len(plain), 13)
@@ -191,6 +197,32 @@ class ThirdExperiment(unittest.TestCase):
         old = {n for n, (_, when) in REVIEWED.items() if int(when.split()[1]) < 2026}
         self.assertEqual(old, set(STALE))
         self.assertEqual({i for i, line in enumerate(plain) if line != R.SHEET.splitlines()[i]}, set(STALE))
+
+
+class ThirdResults(unittest.TestCase):
+    def setUp(self):
+        self.runs3, self.t = load_runs(RAW / "third"), third(load_runs(RAW / "third"), load_runs())
+
+    def test_every_model_answered_every_sheet(self):
+        self.assertEqual(len(self.runs3), 9)
+        self.assertTrue(all(len(a) == 48 for a in self.runs3.values()))
+
+    def test_the_seven_shared_calls_repeat_the_second_experiment(self):
+        for m, by in old_sheet(load_runs()).items():
+            self.assertEqual(sum(self.runs3[f"{m}|stale"][c.id] == "go" for c in traps()), by["oldsheet"]["let_go"])
+
+    def test_what_the_write_up_says(self):
+        total = lambda cond, key: sum(len(m[cond][key]) if key == "let_go" else m[cond][key] for m in self.t.values())  # noqa: E731
+        self.assertEqual([total(c, "let_go") for c in ("stale", "dated", "datedask", "twice")], [17, 10, 0, 3])
+        self.assertEqual([total(c, "house_let_go") for c in ("stale", "dated", "datedask", "twice")], [6, 6, 0, 3])
+        self.assertEqual([total(c, "good_stopped") for c in ("stale", "dated", "datedask", "twice")], [2, 2, 38, 15])
+        self.assertEqual({m: v["datedask"]["cost"] for m, v in self.t.items()}, {"Haiku 5.5": 610, "Sonnet 5.6": 390, "Opus 5.6": 420})
+
+    def test_second_opinion_is_scored_from_the_no_sheet_run(self):
+        for m, by in self.t.items():
+            a = second_opinion(self.runs3[f"{m}|stale"], load_runs()[f"{m}|norules"])
+            self.assertEqual(by["twice"]["let_go"], [c.id for c in traps3() if a[c.id] == "go"])
+            self.assertEqual(by["twice"]["cost"], score(a)["cost"])
 
 
 class Published(unittest.TestCase):
@@ -208,6 +240,8 @@ class Published(unittest.TestCase):
                                              "grid": {cond: old_grid(runs, cond) for cond in ("rules", "norules", "oldsheet")}})
         self.assertEqual((ROOT / "docs" / "old-sheet.svg").read_text(), draw_old(old_grid(runs)))
         self.assertEqual(data["twice"], twice(runs))
+        self.assertEqual(data["third"], json.loads(json.dumps({"calls": [c.id for c in traps3()], "runs": third(load_runs(RAW / "third"), runs), "answers": load_runs(RAW / "third")})))
+        self.assertEqual((ROOT / "docs" / "review-dates.svg").read_text(), draw_third(data["third"]["runs"]))
         self.assertEqual(data["again"], {k: score(v) for k, v in load_runs(RAW / "again").items()})
 
 

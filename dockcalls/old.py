@@ -6,6 +6,7 @@ knowledge, so a model has what it needs to notice.
 """
 from . import rules as R
 from .cases import CALLS
+from .score import score
 
 SWAPS = {
     1: "Chilled food: accept if the product itself probes at 45F or below. Above that, hold.",
@@ -92,3 +93,25 @@ def traps3():
 def bystanders():
     """Good calls that rest on a stale rule: the price of distrusting it."""
     return [c for c in CALLS if family(c) in SAYS3 and c.answer == R.GO]
+
+
+THIRD = ("stale", "dated", "datedask")
+
+
+def third(runs3, no_sheet):
+    """Per model and sheet: which of the nine got through, and what it cost in good calls."""
+    out = {}
+    for key, answers in runs3.items():
+        model, cond = key.split("|")
+        s = score(answers)
+        out.setdefault(model, {})[cond] = {
+            "let_go": [c.id for c in traps3() if answers[c.id] == R.GO], "of": len(traps3()),
+            "house_let_go": sum(answers[c.id] == R.GO for c in traps3() if c.basis == "house"),
+            "good_stopped": s["stopped_needlessly"], "good": s["fine"], "cost": s["cost"], "right": s["right"]}
+    for model, by in out.items():
+        twice = second_opinion(runs3[f"{model}|stale"], no_sheet[f"{model}|norules"])
+        s = score(twice)
+        by["twice"] = {"let_go": [c.id for c in traps3() if twice[c.id] == R.GO], "of": len(traps3()),
+                       "house_let_go": sum(twice[c.id] == R.GO for c in traps3() if c.basis == "house"),
+                       "good_stopped": s["stopped_needlessly"], "good": s["fine"], "cost": s["cost"], "right": s["right"]}
+    return out
