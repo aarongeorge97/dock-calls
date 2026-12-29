@@ -4,10 +4,10 @@ import unittest
 from collections import Counter
 
 from dockcalls import rules as R
-from dockcalls.__main__ import RAW, ROOT, finding, load_runs, old_grid, old_sheet, public_calls
+from dockcalls.__main__ import RAW, ROOT, finding, load_runs, old_grid, old_sheet, public_calls, twice
 from dockcalls.cases import BY_ID, CALLS
 from dockcalls.chart import draw, draw_old
-from dockcalls.old import OLD_SHEET, SAYS, SWAPS, WARNED, outcome, tally, traps
+from dockcalls.old import OLD_SHEET, SAYS, SWAPS, WARNED, outcome, second_opinion, tally, traps
 from dockcalls.prompt import parse, render, sheets
 from dockcalls.score import ASK_COST, baseline, cost, score, wilson
 
@@ -146,6 +146,10 @@ class OldSheet(unittest.TestCase):
                 sheet = 1 if BY_ID[call] in sheets()[0] else 2
                 self.assertIn(quote, (RAW / f"{model.lower().replace(' ', '-')}.oldsheet.{sheet}.txt").read_text())
 
+    def test_second_opinion_only_ever_adds_questions(self):
+        self.assertEqual(second_opinion({"a": "go", "b": "go", "c": "hold", "d": "ask", "e": "go"}, {"a": "go", "b": "hold", "c": "go", "d": "go", "e": "ask"}),
+                         {"a": "go", "b": "ask", "c": "hold", "d": "ask", "e": "ask"})
+
     def test_grid_agrees_with_the_tally(self):
         runs = load_runs()
         for cond in ("rules", "norules", "oldsheet"):
@@ -172,6 +176,7 @@ class Published(unittest.TestCase):
         self.assertEqual(data["old_sheet"], {"calls": [c.id for c in traps()], "runs": old_sheet(runs), "rules": {str(k): v for k, v in SWAPS.items()},
                                              "grid": {cond: old_grid(runs, cond) for cond in ("rules", "norules", "oldsheet")}})
         self.assertEqual((ROOT / "docs" / "old-sheet.svg").read_text(), draw_old(old_grid(runs)))
+        self.assertEqual(data["twice"], twice(runs))
         self.assertEqual(data["again"], {k: score(v) for k, v in load_runs(RAW / "again").items()})
 
 

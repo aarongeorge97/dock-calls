@@ -46,7 +46,20 @@ Real sheets go stale, so I swapped 4 of the 12 rules for older, looser ones and 
 
 Note the trap: right calls went **up** compared with no sheet, and so did the cost. The average looked better while the expensive mistakes got in.
 
-What I would do with this: give every rule an owner and a review date, and treat a `go` with a warning attached as an `ask`. That second change would have caught 5 of the 11 here, and none of the six temperature calls. I have not tested the first.
+### A cheap fix: ask twice
+
+Ask the model once with the sheet and once without. If only the sheet says `go`, send the call to a person. I worked this out afterwards from the replies already saved, so no new runs:
+
+| | Bad calls let through | Shift cost | Good calls stopped or questioned |
+|---|---:|---:|---:|
+| Haiku 5.5, out-of-date sheet | 4 → **0** | $7,525 → $360 | 2 → 7 |
+| Sonnet 5.6, out-of-date sheet | 2 → **0** | $1,710 → $330 | 0 → 6 |
+| Opus 5.6, out-of-date sheet | 5 → **0** | $7,945 → $300 | 0 → 2 |
+| Haiku 5.5, current sheet | 1 → **0** | $625 → $415 | 1 → 6 |
+| Sonnet 5.6, current sheet | 0 → 0 | $180 → $270 | 0 → 6 |
+| Opus 5.6, current sheet | 0 → 0 | $180 → $210 | 0 → 2 |
+
+It costs a second model call and a few extra questions. **It can only catch a stale rule about something the model already knows.** All seven traps here are that kind. If the old rule is one only the building knows, like how many days of shelf life is enough, nothing in this test would notice. For those I would give every rule an owner and a review date, which I have not tested.
 
 ## Why pairs
 
@@ -69,7 +82,7 @@ python -m unittest discover -s tests -t .
 
 To add a model, give it each sheet in a fresh conversation, save the replies as `results/raw/<model>.<rules|norules|oldsheet>.<1|2>.txt`, and run `score`. The two halves of a pair are always on different sheets.
 
-Python 3.10+, standard library only. 21 tests; I also planted 31 bugs in copies of the code, and the suite catches all 31. One survived the first time and led to a stronger parser test.
+Python 3.10+, standard library only. 22 tests; I also planted 33 bugs in copies of the code, and the suite catches all 33. One survived the first time and led to a stronger parser test.
 
 ## How the runs were done
 

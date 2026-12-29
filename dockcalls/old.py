@@ -48,6 +48,11 @@ WARNED = {
 }
 
 
+def second_opinion(with_sheet, without):
+    """Ask twice, once without the sheet. If only the sheet says go, ask a person."""
+    return {i: R.ASK if a == R.GO and without[i] != R.GO else a for i, a in with_sheet.items()}
+
+
 def outcome(model, cond, call, said):
     if said != R.GO:
         return "held" if said == R.HOLD else "asked"

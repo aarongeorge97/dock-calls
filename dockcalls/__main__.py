@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .cases import CALLS
 from .chart import draw, draw_old
-from .old import OLD_SHEET, SWAPS, outcome, tally, traps
+from .old import OLD_SHEET, SWAPS, outcome, second_opinion, tally, traps
 from .prompt import parse, render, sheets
 from .rules import ASK, GO, HOLD, SHEET
 from .score import ASK_COST, baseline, score
@@ -40,6 +40,12 @@ def old_sheet(runs):
 def old_grid(runs, cond="oldsheet"):
     models = [k.split("|")[0] for k in runs if k.endswith("|oldsheet")]
     return {m: {c.id: outcome(m, cond, c.id, runs[f"{m}|{cond}"][c.id]) for c in traps()} for m in models}
+
+
+def twice(runs):
+    """Scores when every go is checked against the same model's answer with no sheet."""
+    models = [k.split("|")[0] for k in runs if k.endswith("|oldsheet")]
+    return {f"{m}|{cond}": score(second_opinion(runs[f"{m}|{cond}"], runs[f"{m}|norules"])) for m in models for cond in ("rules", "oldsheet")}
 
 
 def finding(scored):
@@ -82,13 +88,14 @@ def main(argv):
     scored = {k: score(v) for k, v in runs.items()}
     again = {k: score(v) for k, v in load_runs(RAW / "again").items()}
     if cmd == "score":
-        table([*base.items(), ("the rules, as code", score({c.id: c.answer for c in CALLS})), *scored.items(), *((k + " (second run)", v) for k, v in again.items())])
+        table([*base.items(), ("the rules, as code", score({c.id: c.answer for c in CALLS})), *scored.items(), *((k + " (second run)", v) for k, v in again.items()),
+               *((k + " (asked twice)", v) for k, v in twice(runs).items())])
         for m, by in old_sheet(runs).items():
             print(m, by)
     data = {"ask_cost": ASK_COST, "baselines": base, "runs": scored, "answers": runs, "calls": public_calls(),
             "rules": [line.split(". ", 1)[1] for line in SHEET.splitlines()[1:]], "finding": finding(scored),
             "old_sheet": {"calls": [c.id for c in traps()], "runs": old_sheet(runs), "rules": SWAPS,
-                          "grid": {cond: old_grid(runs, cond) for cond in SHEETS}}, "again": again}
+                          "grid": {cond: old_grid(runs, cond) for cond in SHEETS}}, "again": again, "twice": twice(runs)}
     if cmd == "export":
         (ROOT / "results" / "results.json").write_text(json.dumps(data, indent=1) + "\n")
         (ROOT / "docs" / "results.svg").write_text(draw(scored))

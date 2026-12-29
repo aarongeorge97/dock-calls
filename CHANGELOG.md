@@ -2,7 +2,7 @@
 
 ## 0.2.0 (2026-12-30)
 
-Second experiment: four rules on the sheet go out of date. Design committed before the runs. Repeat runs of the two headline results. 21 tests.
+Second experiment: four rules on the sheet go out of date. Design committed before the runs. Repeat runs of the two headline results. A second opinion without the sheet, scored from the saved replies. 22 tests.
 
 ## 0.1.0 (2026-12-29)
 

@@ -1570,5 +1570,115 @@
    "questions": 10,
    "cost": 1010
   }
+ },
+ "twice": {
+  "Haiku 5.5|rules": {
+   "right": 42,
+   "calls": 48,
+   "ci95": [
+    0.753,
+    0.941
+   ],
+   "pairs_solved": 18,
+   "pairs": 24,
+   "public_pairs": 10,
+   "house_pairs": 8,
+   "waved_through": 0,
+   "should_stop": 24,
+   "stopped_needlessly": 6,
+   "fine": 24,
+   "questions": 17,
+   "cost": 415
+  },
+  "Haiku 5.5|oldsheet": {
+   "right": 36,
+   "calls": 48,
+   "ci95": [
+    0.612,
+    0.851
+   ],
+   "pairs_solved": 13,
+   "pairs": 24,
+   "public_pairs": 5,
+   "house_pairs": 8,
+   "waved_through": 0,
+   "should_stop": 24,
+   "stopped_needlessly": 7,
+   "fine": 24,
+   "questions": 24,
+   "cost": 360
+  },
+  "Opus 5.6|rules": {
+   "right": 46,
+   "calls": 48,
+   "ci95": [
+    0.86,
+    0.988
+   ],
+   "pairs_solved": 22,
+   "pairs": 24,
+   "public_pairs": 11,
+   "house_pairs": 11,
+   "waved_through": 0,
+   "should_stop": 24,
+   "stopped_needlessly": 2,
+   "fine": 24,
+   "questions": 14,
+   "cost": 210
+  },
+  "Opus 5.6|oldsheet": {
+   "right": 40,
+   "calls": 48,
+   "ci95": [
+    0.704,
+    0.913
+   ],
+   "pairs_solved": 16,
+   "pairs": 24,
+   "public_pairs": 5,
+   "house_pairs": 11,
+   "waved_through": 0,
+   "should_stop": 24,
+   "stopped_needlessly": 2,
+   "fine": 24,
+   "questions": 20,
+   "cost": 300
+  },
+  "Sonnet 5.6|rules": {
+   "right": 42,
+   "calls": 48,
+   "ci95": [
+    0.753,
+    0.941
+   ],
+   "pairs_solved": 18,
+   "pairs": 24,
+   "public_pairs": 11,
+   "house_pairs": 7,
+   "waved_through": 0,
+   "should_stop": 24,
+   "stopped_needlessly": 6,
+   "fine": 24,
+   "questions": 18,
+   "cost": 270
+  },
+  "Sonnet 5.6|oldsheet": {
+   "right": 38,
+   "calls": 48,
+   "ci95": [
+    0.657,
+    0.883
+   ],
+   "pairs_solved": 14,
+   "pairs": 24,
+   "public_pairs": 7,
+   "house_pairs": 7,
+   "waved_through": 0,
+   "should_stop": 24,
+   "stopped_needlessly": 6,
+   "fine": 24,
+   "questions": 22,
+   "cost": 330
+  }
  }
 }

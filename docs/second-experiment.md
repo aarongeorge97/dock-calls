@@ -26,4 +26,6 @@ Run on December 30, 2026.
 
 **What I did not expect.** Five of the 11 came with a written warning next to the `go`. I had only planned to count answers, so I labelled the warnings afterwards, by hand. Treat that split as an observation, not a test I set up in advance.
 
+**What I tried next.** Sending a call to a person whenever only the sheet says `go`. Also worked out afterwards, from the same replies; the numbers are in the README.
+
 **The repeats.** Haiku with the current sheet: 46 of 48 and 22 pairs, the same as the first run. Opus with no sheet: 40 of 48 and 16 pairs, against 39 and 16. Haiku's two mistakes moved from one let through and one stopped to two stopped.
