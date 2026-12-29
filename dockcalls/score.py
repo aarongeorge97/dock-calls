@@ -1,5 +1,5 @@
 """Score a set of answers: right calls, pairs solved, and what the shift cost."""
-from math import sqrt
+from math import comb, sqrt
 
 from .cases import CALLS
 from .rules import ASK, GO, HOLD
@@ -23,6 +23,17 @@ def wilson(k, n, z=1.96):
     p, d = k / n, 1 + z * z / n
     mid, half = (p + z * z / (2 * n)) / d, z * sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
     return max(0.0, mid - half), min(1.0, mid + half)
+
+
+def mcnemar(first, second):
+    """Exact two-sided test for two yes/no results on the same items. Only the items where they differ count."""
+    if len(first) != len(second):
+        raise ValueError("the two results must cover the same items")
+    only_first = sum(first[i] and not second[i] for i in range(len(first)))
+    only_second = sum(second[i] and not first[i] for i in range(len(first)))
+    n, k = only_first + only_second, min(only_first, only_second)
+    p = min(1.0, 2 * sum(comb(n, i) for i in range(k + 1)) / 2 ** n)
+    return {"n": len(first), "only_first": only_first, "only_second": only_second, "p": float(f"{p:.2g}")}
 
 
 def score(answers, calls=CALLS):

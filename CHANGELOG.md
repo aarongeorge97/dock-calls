@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 (2026-12-30)
+
+An exact paired test for every comparison the write-up makes, with the limits stated. A rule-sheet template and `python -m dockcalls lint` to find rules with no owner or no review in 12 months. The planted-bug check is now in the repo (`tools/planted_bugs.py`, 51 bugs) and runs in CI. Type checking with ty and a zizmor audit of the workflows. 38 tests. No published number changed.
+
 ## 0.3.0 (2026-12-30)
 
 Third experiment: an owner and a review date on every rule, with and without a line saying what to do when one is overdue. Design and prediction committed before the runs. 29 tests.

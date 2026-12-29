@@ -1,10 +1,13 @@
+import contextlib
+import io
 import json
 import operator
 import unittest
 from collections import Counter
+from datetime import date
 
 from dockcalls import rules as R
-from dockcalls.__main__ import RAW, ROOT, finding, load_runs, old_grid, old_sheet, public_calls, twice
+from dockcalls.__main__ import RAW, ROOT, finding, load_runs, main, old_grid, old_sheet, paired, public_calls, twice
 from dockcalls.cases import BY_ID, CALLS
 from dockcalls.chart import draw, draw_old, draw_third
 from dockcalls.old import (
@@ -25,7 +28,8 @@ from dockcalls.old import (
     traps3,
 )
 from dockcalls.prompt import parse, render, sheets
-from dockcalls.score import ASK_COST, baseline, cost, score, wilson
+from dockcalls.score import ASK_COST, baseline, cost, mcnemar, score, wilson
+from dockcalls.sheetlint import lint
 
 PAIRS = {}
 for _c in CALLS:
@@ -223,6 +227,82 @@ class ThirdResults(unittest.TestCase):
             a = second_opinion(self.runs3[f"{m}|stale"], load_runs()[f"{m}|norules"])
             self.assertEqual(by["twice"]["let_go"], [c.id for c in traps3() if a[c.id] == "go"])
             self.assertEqual(by["twice"]["cost"], score(a)["cost"])
+
+
+class Paired(unittest.TestCase):
+    def test_exact_test_by_hand(self):
+        # 5 against 0: 2 * (1/32). 9 against 1: 2 * (1 + 10) / 1024.
+        self.assertEqual(mcnemar([True] * 5, [False] * 5), {"n": 5, "only_first": 5, "only_second": 0, "p": 0.062})
+        self.assertEqual(mcnemar([True] * 9 + [False], [False] * 9 + [True])["p"], 0.021)
+        self.assertEqual(mcnemar([False] * 5, [True] * 5)["p"], 0.062)  # the same either way round
+        self.assertEqual(mcnemar([True, True, False], [False, True, True])["only_second"], 1)
+        with self.assertRaises(ValueError):
+            mcnemar([True], [True, False])
+
+    def test_no_difference_is_no_evidence(self):
+        self.assertEqual(mcnemar([True, False] * 4, [True, False] * 4)["p"], 1.0)
+        self.assertEqual(mcnemar([True, False], [False, True])["p"], 1.0)
+        self.assertEqual(mcnemar([True] * 3 + [False] * 2, [False] * 3 + [True] * 2)["p"], 1.0)  # 3 against 2 is capped at 1
+
+    def test_rows_agree_with_the_scores(self):
+        runs, runs3 = load_runs(), load_runs(RAW / "third")
+        rows = {r["what"]: r for r in paired(runs, runs3)}
+        for m in ("Haiku 5.5", "Sonnet 5.6", "Opus 5.6"):
+            r = rows[f"{m}: right calls, with the sheet against without"]
+            self.assertEqual(r["only_first"] - r["only_second"], score(runs[f"{m}|rules"])["right"] - score(runs[f"{m}|norules"])["right"])
+        by = third(runs3, runs)
+        let = {cond: sum(len(v[cond]["let_go"]) for v in by.values()) for cond in ("stale", "dated", "datedask")}
+        r = rows["bad calls let through, out-of-date sheet against the same sheet with review dates"]
+        self.assertEqual((r["n"], r["only_first"] - r["only_second"]), (27, let["stale"] - let["dated"]))
+        r = rows["good calls stopped or questioned, review dates plus the line against the out-of-date sheet"]
+        self.assertEqual((r["n"], r["only_first"] - r["only_second"]), (72, 38 - 2))
+        self.assertTrue(all(0 < r["p"] <= 1 for r in rows.values()))
+
+
+class SheetLint(unittest.TestCase):
+    TODAY = date(2027, 1, 15)
+
+    def test_the_experiment_sheet_has_five_overdue_rules(self):
+        found = lint(stale_sheet(dated=True, ask=True), self.TODAY)
+        self.assertEqual([n for n, _ in found], sorted(STALE))
+        self.assertTrue(all("months ago" in why for _, why in found))
+
+    def test_the_template_passes_and_ages(self):
+        text = (ROOT / "docs" / "rule-sheet-template.md").read_text().split("```text")[1].split("```")[0]
+        self.assertEqual(lint(text, self.TODAY), [])
+        self.assertEqual(len(lint(text, date(2028, 1, 15))), 12)
+
+    def test_twelve_months_is_still_fine_thirteen_is_not(self):
+        line = "1. Probe it. [Owner: QA lead. Last reviewed: January 2026]"
+        self.assertEqual(lint(line, date(2027, 1, 31)), [])
+        self.assertEqual(lint(line, date(2027, 2, 1)), [(1, "last reviewed 13 months ago")])
+
+    def test_what_is_missing(self):
+        self.assertEqual(lint("2. Probe it.", self.TODAY), [(2, "no owner"), (2, "no review date")])
+        self.assertEqual(lint("3. Probe it. [Owner: . Last reviewed: June 2026]", self.TODAY), [(3, "no owner")])
+        self.assertEqual(lint("4. Probe it. [Owner: QA. Last reviewed: Smarch 2026]", self.TODAY), [(4, "cannot read the review date: Smarch 2026")])
+        self.assertEqual(lint("5. Probe it. [Owner: QA. Last reviewed: March 2027]", self.TODAY), [(5, "review date is in the future")])
+        self.assertEqual(lint("a heading and no rules", self.TODAY), [(0, "no numbered rules found")])
+
+    def test_the_date_must_be_given(self):
+        with self.assertRaises(TypeError):
+            lint("1. Probe it.", "2027-01-15")
+
+    def test_command_line(self):
+        sheet = ROOT / "results" / "lint-check.tmp"
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            self.lint_from_the_command_line(sheet)
+        self.assertIn("rule 1: last reviewed 48 months ago", said.getvalue())
+
+    def lint_from_the_command_line(self, sheet):
+        try:
+            sheet.write_text("1. Probe it. [Owner: QA lead. Last reviewed: January 2023]\n")
+            self.assertEqual(main(["lint", str(sheet), "--today", "2027-01-15"]), 1)
+            sheet.write_text("1. Probe it. [Owner: QA lead. Last reviewed: December 2026]\n")
+            self.assertEqual(main(["lint", str(sheet), "--today", "2027-01-15"]), 0)
+            self.assertEqual(main(["lint", str(sheet)]), 2)
+        finally:
+            sheet.unlink(missing_ok=True)
 
 
 class Published(unittest.TestCase):

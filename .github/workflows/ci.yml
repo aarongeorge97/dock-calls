@@ -19,6 +19,8 @@ jobs:
       - run: python -m unittest discover -s tests -t .
       - name: published results match the saved replies
         run: python -m dockcalls export && git diff --exit-code
+      - name: the tests catch every planted bug
+        run: python tools/planted_bugs.py
   lint:
     runs-on: ubuntu-latest
     steps:
@@ -28,3 +30,11 @@ jobs:
       - uses: astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89 # v4.1.0
         with:
           version: "0.17.7"
+  types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uvx ty@1.5.0 check --python-version 3.10 --output-format github dockcalls tools

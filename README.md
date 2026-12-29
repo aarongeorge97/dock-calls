@@ -82,6 +82,34 @@ So the review date is a safety net that tells you which rules to fix. It does no
 
 On the seven calls shared with the second experiment, each model let through the same number as before (4, 2 and 5).
 
+## Is the difference real?
+
+Every setup answered the same calls, so they can be compared call by call. The test is McNemar's exact test: it looks only at the calls where two setups disagree and asks how often a split that lopsided would turn up by chance. `python -m dockcalls score` prints it.
+
+| Comparison | First only | Second only | Calls | p |
+|---|---:|---:|---:|---:|
+| Haiku 5.5: right calls, with the sheet against without | 11 | 1 | 48 | 0.0063 |
+| Opus 5.6: right calls, with the sheet against without | 9 | 0 | 48 | 0.0039 |
+| Sonnet 5.6: right calls, with the sheet against without | 11 | 0 | 48 | 0.00098 |
+| Right calls, Haiku 5.5 with the sheet against Opus 5.6 without | 8 | 1 | 48 | 0.039 |
+| Bad calls let through, out-of-date sheet against the same sheet with review dates | 7 | 0 | 27 | 0.016 |
+| Bad calls let through, review dates against review dates plus the line | 10 | 0 | 27 | 0.002 |
+| Good calls stopped or questioned, review dates plus the line against the out-of-date sheet | 37 | 1 | 72 | < 0.0001 |
+
+"First only" counts the calls where only the first setup did the thing being counted.
+
+Read these with care:
+
+- **One run per setup.** The test says the gap is unlikely to be luck in which calls were hard. It says nothing about how much a model's answers change from run to run. In the two setups that were run twice, the second run gave a different answer on 3 and 1 of the 48 calls.
+- **Calls are not independent.** The 48 calls are 24 pairs, and the last three rows count the same calls once per model. That makes the p-values look stronger than they are.
+- **Seven comparisons, no correction.** With seven tests, one small p-value by chance is not surprising. Held to 0.05 divided by seven, the three sheet-against-no-sheet rows and the last two rows still pass. Two do not: review dates alone (p = 0.016), and the smaller model with the sheet against the larger one without (p = 0.039). So "a one-page sheet beat a bigger model" is what happened here, not a proven ranking.
+
+The idea of a paired test in place of overlapping intervals came from [llm-eval-stats](https://github.com/Ajaykola7/llm-eval-stats) (MIT). The code here is separate and uses only the standard library.
+
+## Check your own rule sheet
+
+The third experiment found that a review date helps only when the sheet says what to do about an old one. [`docs/rule-sheet-template.md`](docs/rule-sheet-template.md) is a sheet with an owner and a review date on every rule and that one line at the top. `python -m dockcalls lint` reads a sheet in that format and lists each rule with no owner, no review date, or a review more than 12 months old. Today's date is an argument, so the answer does not depend on when it runs. Run on the experiment's own dated sheet it flags the five stale rules and nothing else.
+
 ## Why pairs
 
 An agent that asks about everything looks safe and is useless. Here it costs $720, less than some models, but it solves no pairs. To solve one, an agent has to stop the bad version **and** let the good one through.
@@ -103,7 +131,14 @@ python -m unittest discover -s tests -t .
 
 To add a model, give it each sheet in a fresh conversation, save the replies as `results/raw/<model>.<rules|norules|oldsheet>.<1|2>.txt`, and run `score`. The two halves of a pair are always on different sheets.
 
-Python 3.10+, standard library only. 29 tests; I also planted 42 bugs in copies of the code, and the suite catches all 42. Two survived the first time, and each led to a new test.
+Python 3.10+, standard library only. 38 tests.
+
+```bash
+python tools/planted_bugs.py                   # plant 51 bugs, one at a time; the tests must catch each
+python -m dockcalls lint docs/my-sheet.txt --today 2027-01-15   # check your own rule sheet
+```
+
+The first command changes one line in a copy of the code, runs the tests, and repeats for 51 different bugs. It prints `51 of 51 planted bugs caught` and runs in CI on every push. Two bugs survived the first time it was tried, and each became a new test.
 
 ## How the runs were done
 
