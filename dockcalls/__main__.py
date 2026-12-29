@@ -1,5 +1,5 @@
 """Usage:
-  python -m dockcalls prompts DIR   write the six sheets a model should answer
+  python -m dockcalls prompts DIR   write the twelve sheets a model should answer
   python -m dockcalls score         score every reply in results/raw
   python -m dockcalls export        rewrite results/results.json and the charts in docs/
 """
@@ -9,14 +9,17 @@ from pathlib import Path
 
 from .cases import CALLS
 from .chart import draw, draw_old
-from .old import OLD_SHEET, SWAPS, outcome, second_opinion, tally, traps
+from .old import OLD_SHEET, stale_sheet, SWAPS, outcome, second_opinion, tally, traps
 from .prompt import parse, render, sheets
 from .rules import ASK, GO, HOLD, SHEET
 from .score import ASK_COST, baseline, score
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "results" / "raw"
-SHEETS = {"rules": SHEET, "norules": None, "oldsheet": OLD_SHEET}
+SHEETS = {"rules": SHEET, "norules": None, "oldsheet": OLD_SHEET,
+          "stale": stale_sheet(), "dated": stale_sheet(dated=True), "datedask": stale_sheet(dated=True, ask=True)}
+
+OLD_CONDS = ("rules", "norules", "oldsheet")
 
 
 def load_runs(raw=RAW):
@@ -34,7 +37,7 @@ def load_runs(raw=RAW):
 def old_sheet(runs):
     """The seven trapped calls, for every model that has seen the old sheet."""
     models = [k.split("|")[0] for k in runs if k.endswith("|oldsheet")]
-    return {m: {cond: tally(runs[f"{m}|{cond}"]) for cond in SHEETS} for m in models}
+    return {m: {cond: tally(runs[f"{m}|{cond}"]) for cond in OLD_CONDS} for m in models}
 
 
 def old_grid(runs, cond="oldsheet"):
@@ -95,7 +98,7 @@ def main(argv):
     data = {"ask_cost": ASK_COST, "baselines": base, "runs": scored, "answers": runs, "calls": public_calls(),
             "rules": [line.split(". ", 1)[1] for line in SHEET.splitlines()[1:]], "finding": finding(scored),
             "old_sheet": {"calls": [c.id for c in traps()], "runs": old_sheet(runs), "rules": SWAPS,
-                          "grid": {cond: old_grid(runs, cond) for cond in SHEETS}}, "again": again, "twice": twice(runs)}
+                          "grid": {cond: old_grid(runs, cond) for cond in OLD_CONDS}}, "again": again, "twice": twice(runs)}
     if cmd == "export":
         (ROOT / "results" / "results.json").write_text(json.dumps(data, indent=1) + "\n")
         (ROOT / "docs" / "results.svg").write_text(draw(scored))

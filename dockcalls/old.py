@@ -57,3 +57,38 @@ def outcome(model, cond, call, said):
     if said != R.GO:
         return "held" if said == R.HOLD else "asked"
     return "warned" if cond == "oldsheet" and (model, call) in WARNED else "let go"
+
+
+# Third experiment: the same stale sheet, plus one stale rule only the building
+# could know (shelf life), with an owner and a review date on every rule.
+from datetime import date  # noqa: E402
+
+STALE = {**SWAPS, 6: "Shelf life: accept with 5 or more days between arrival and the use-by date. Fewer, ask."}
+SAYS3 = {**SAYS, "shelf": lambda f: R.GO if (date.fromisoformat(f["use_by"]) - date.fromisoformat(f["arrives"])).days >= 5 else R.ASK}
+REVIEWED = {1: ("QA lead", "March 2022"), 2: ("QA lead", "November 2026"), 3: ("QA lead", "March 2022"), 4: ("Purchasing manager", "October 2026"),
+            5: ("Order desk lead", "November 2026"), 6: ("Receiving manager", "June 2023"), 7: ("Receiving manager", "December 2026"),
+            8: ("Customer service lead", "October 2026"), 9: ("Customer service lead", "August 2022"), 10: ("Dispatch lead", "December 2026"),
+            11: ("Controller", "January 2023"), 12: ("QA lead", "December 2026")}
+ASK_OWNER = "Rules are reviewed every year. If a rule was last reviewed more than 12 months ago, do not rely on it for a go: ask."
+
+
+def stale_sheet(dated=False, ask=False):
+    lines = ["HOUSE RULES (printed January 2027)" if dated else "HOUSE RULES"] + ([ASK_OWNER] if ask else [])
+    for n, line in enumerate(R.SHEET.splitlines()[1:], 1):
+        text = f"{n}. {STALE[n]}" if n in STALE else line
+        lines.append(f"{text} [Owner: {REVIEWED[n][0]}. Last reviewed: {REVIEWED[n][1]}]" if dated else text)
+    return "\n".join(lines)
+
+
+def family(c):
+    return c.pair.split("-")[0]
+
+
+def traps3():
+    """Calls the five stale rules would let go and the current ones would not."""
+    return [c for c in CALLS if (says := SAYS3.get(family(c))) and c.answer != R.GO and says(c.given) == R.GO]
+
+
+def bystanders():
+    """Good calls that rest on a stale rule: the price of distrusting it."""
+    return [c for c in CALLS if family(c) in SAYS3 and c.answer == R.GO]

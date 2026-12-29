@@ -7,7 +7,7 @@ from dockcalls import rules as R
 from dockcalls.__main__ import RAW, ROOT, finding, load_runs, old_grid, old_sheet, public_calls, twice
 from dockcalls.cases import BY_ID, CALLS
 from dockcalls.chart import draw, draw_old
-from dockcalls.old import OLD_SHEET, SAYS, SWAPS, WARNED, outcome, second_opinion, tally, traps
+from dockcalls.old import OLD_SHEET, SAYS, SWAPS, WARNED, outcome, second_opinion, stale_sheet, tally, traps, traps3, bystanders, STALE, REVIEWED
 from dockcalls.prompt import parse, render, sheets
 from dockcalls.score import ASK_COST, baseline, cost, score, wilson
 
@@ -160,6 +160,23 @@ class OldSheet(unittest.TestCase):
                                  (by[cond]["let_go"], by[cond]["held"], by[cond]["asked"]))
         self.assertEqual(outcome("Opus 5.6", "norules", "paper-1b", "go"), "let go")  # warnings belong to the old sheet only
         self.assertEqual(sum(v == "warned" for m in old_grid(runs).values() for v in m.values()), len(WARNED))
+
+
+class ThirdExperiment(unittest.TestCase):
+    def test_nine_traps_two_of_them_house_rules(self):
+        t = traps3()
+        self.assertEqual([c.id for c in t if c.basis == "house"], ["shelf-1b", "shelf-2b"])
+        self.assertEqual({c.id for c in t if c.basis == "public"}, {c.id for c in traps()})
+        self.assertEqual(len(bystanders()), 9)
+
+    def test_dates_change_nothing_but_the_labels(self):
+        plain, dated, ask = stale_sheet().splitlines(), stale_sheet(dated=True).splitlines(), stale_sheet(dated=True, ask=True).splitlines()
+        self.assertEqual(len(plain), 13)
+        self.assertEqual([d.split(" [Owner")[0] for d in dated[1:]], plain[1:])
+        self.assertEqual(ask[2:], dated[1:])
+        old = {n for n, (_, when) in REVIEWED.items() if int(when.split()[1]) < 2026}
+        self.assertEqual(old, set(STALE))
+        self.assertEqual({i for i, line in enumerate(plain) if line != R.SHEET.splitlines()[i]}, set(STALE))
 
 
 class Published(unittest.TestCase):
