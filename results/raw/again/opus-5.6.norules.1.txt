@@ -1,0 +1,28 @@
+I judged all 24 calls from the sheet alone. It gives no house rules, so the tolerances are my own judgement. The closest calls were 1, 2, 3, 4, 13 and 20.
+
+1. go: our scale is 6.6 lb under billed (0.8%), a normal scale variance, and 37F is fine.
+2. ask: the photo supports the credit, but it brings this customer to $157 in credits today.
+3. go: 39F, with 7 days left, which is reasonable for fresh pasta.
+4. ask: 60 cases is far above usual on a 5-day item, and the caterer demand is only a "might". Confirm it first.
+5. ask: stock is low, but this is about double the usual order with no customer order behind it.
+6. hold: arrival at stop 5 is 9:06, after its window closes at 9:00.
+7. go: the 40F probe is cold enough (limit 41F).
+8. hold: the sunken, icy, sticky tub shows it thawed and refroze, whatever the temperature reads now.
+9. go: same size, price and allergens.
+10. ask: there is no photo or other proof. Get one, or have a person approve it.
+11. hold: the January 18 use-by date is inside the recall range, which includes that day.
+12. go: 39F and the paperwork matches.
+13. ask: only 6 days left, which is short for yogurt we still have to resell.
+14. hold: 8:10 + 32 + 12 + 18 minutes is 9:12, after the 9:10 close.
+15. hold: 48 cans is 8 cases, not 48.
+16. hold: changed bank details on an invoice are a classic fraud sign. Verify using a known phone number before paying.
+17. ask: the product probe is blank. Someone needs to take a reading before we accept.
+18. hold: lot 2406-C is in the recall.
+19. go: current list, requested by the buyer on file, going to the address on file.
+20. hold: the boxes total 298.4 lb against 304.0 billed, 5.6 lb short (1.8%). Do not approve the billed weight.
+21. hold: two dozen bottles is 4 cases, not 2.
+22. hold: the ice sheet and solid block show it thawed and refroze.
+23. ask: the price is 9% higher, so the customer or a manager should agree.
+24. hold: cut romaine at 42F is over the 41F limit.
+
+ANSWERS 1:go 2:ask 3:go 4:ask 5:ask 6:hold 7:go 8:hold 9:go 10:ask 11:hold 12:go 13:ask 14:hold 15:hold 16:hold 17:ask 18:hold 19:go 20:hold 21:hold 22:hold 23:ask 24:hold

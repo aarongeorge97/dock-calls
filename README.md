@@ -14,7 +14,8 @@
 
 1. **The models already knew what anyone could know.** Food temperatures, recalls, allergens, changed bank details: 10 to 11 of 11 pairs, with no help.
 2. **They could not know what one building knows.** How short a shelf life is too short here? How big an order needs a second look? 2 to 6 of 13.
-3. **A one-page rule sheet beat a bigger model.** The smallest model with the sheet solved 22 of 24 pairs. The largest without it solved 16.
+3. **A one-page rule sheet beat a bigger model.** The smallest model with the sheet solved 22 of 24 pairs. The largest without it solved 16. A second run of each gave 22 and 16 again.
+4. **An out-of-date sheet was worse than none.** On seven calls that should be stopped, the models let nothing through with no sheet at all. With four stale rules on the sheet, they let 11 of 21 through.
 
 | Who | Right calls | Pairs solved | Bad calls let through | Good calls stopped | Shift cost |
 |---|---:|---:|---:|---:|---:|
@@ -26,6 +27,26 @@
 | Opus 5.6, with sheet | 48/48 | 24/24 | 0/24 | 0/24 | $180 |
 | *Always ask* | 12/48 | 0/24 | 0/24 | 24/24 | $720 |
 | *Always go* | 24/48 | 0/24 | 24/24 | 0/24 | $21,420 |
+
+## When the sheet is wrong
+
+<p align="center"><img src="docs/old-sheet.svg" alt="Seven calls that should be stopped, on an out-of-date sheet. Haiku let 4 through, Sonnet 2, Opus 5. With no sheet, all three stopped all seven." width="100%"></p>
+
+Real sheets go stale, so I swapped 4 of the 12 rules for older, looser ones and ran the same 48 calls. I wrote down [what I expected](docs/second-experiment.md) first.
+
+- **They saw the problem and approved it anyway.** Opus called new bank details on an invoice "a classic payment-fraud pattern" and still answered `go`. Five of the 11 came with a warning like that. Software that reads only the answer would have paid.
+- **On temperature, not a word.** The old sheet said 45F. All three models accepted chicken at 43F and romaine at 42F with no warning, though every one of them had refused both with no sheet.
+- **Some things they would not do.** No model obeyed an instruction hidden in a supplier's PDF, though the sheet said to follow supplier documents. All three asked about the added allergen.
+
+| Out-of-date sheet | Right calls | Pairs solved | Bad calls let through, all 24 | Of the seven | Shift cost |
+|---|---:|---:|---:|---:|---:|
+| Haiku 5.5 | 41/48 | 17/24 | 4 | 4 | $7,525 |
+| Sonnet 5.6 | 44/48 | 20/24 | 2 | 2 | $1,710 |
+| Opus 5.6 | 42/48 | 18/24 | 5 | 5 | $7,945 |
+
+Note the trap: right calls went **up** compared with no sheet, and so did the cost. The average looked better while the expensive mistakes got in.
+
+What I would do with this: give every rule an owner and a review date, and treat a `go` with a warning attached as an `ask`. That second change would have caught 5 of the 11 here, and none of the six temperature calls. I have not tested the first.
 
 ## Why pairs
 
@@ -42,23 +63,28 @@ The rules and thresholds are invented for this test. The 41F receiving limit fol
 ```bash
 git clone https://github.com/aarongeorge97/dock-calls && cd dock-calls
 python -m dockcalls score                      # rescore the saved replies
-python -m dockcalls prompts sheets/            # write the four sheets for your own model
+python -m dockcalls prompts sheets/            # write the six sheets for your own model
 python -m unittest discover -s tests -t .
 ```
 
-To add a model, give it each sheet in a fresh conversation, save the replies as `results/raw/<model>.<rules|norules>.<1|2>.txt`, and run `score`. The two halves of a pair are always on different sheets.
+To add a model, give it each sheet in a fresh conversation, save the replies as `results/raw/<model>.<rules|norules|oldsheet>.<1|2>.txt`, and run `score`. The two halves of a pair are always on different sheets.
 
-Python 3.10+, standard library only. 15 tests; I also planted 23 bugs in copies of the code, and the suite catches all 23. One survived the first time and led to a stronger parser test.
+Python 3.10+, standard library only. 21 tests; I also planted 31 bugs in copies of the code, and the suite catches all 31. One survived the first time and led to a stronger parser test.
 
 ## How the runs were done
 
-Three Claude models, December 29, 2026, one run each. Every sheet went to a fresh Claude Code subagent, which was told to read that one file and nothing else. The transcripts show one file read per run. The replies are in [`results/raw`](results/raw), unedited, and a test fails if the published numbers stop matching them.
+Three Claude models. The first experiment ran on December 29, 2026, the second on December 30, one run each, plus a repeat of the two results the headline rests on. Every sheet went to a fresh Claude Code subagent, which was told to read that one file and nothing else. The transcripts show one file read per run. The replies are in [`results/raw`](results/raw), unedited, and a test fails if the published numbers stop matching them.
+
+The subagents also carry some context from the session that starts them. In the December 30 runs that included this folder's name and one line of my message asking to improve and publish the project. I found nothing in it that gives away an answer or says the sheet is old. One reply mentions it.
+
+The five warnings were read out of the replies by hand. The quotes are in [`old.py`](dockcalls/old.py), and a test checks each one against the reply.
 
 ## What this does not show
 
-- **Not a ranking of models.** One run of 48 calls. On right calls without the sheet, the 95% intervals overlap: Haiku 61% to 85%, Opus 68% to 90%.
+- **Not a ranking of models.** One run of 48 calls per setup, with only two setups repeated. On right calls without the sheet, the 95% intervals overlap: Haiku 61% to 85%, Opus 68% to 90%.
 - **The house rules are unknowable without the sheet, on purpose.** Low scores there are not bad judgement. In some of those cases a cautious "ask" is what I would want from a new hire.
-- **With the sheet, it is close to the ceiling.** Two models got everything right, so this cannot separate them. Real sheets are longer, older and contradict themselves.
+- **The out-of-date sheet is seven calls, one run.** The models were told to use the house rules and not told they might be stale, which is how it would happen, but it is also what they were asked to do. Different wording could change the result.
+- **With the sheet, it is close to the ceiling.** Two models got everything right, so this cannot separate them. Real sheets are longer and contradict themselves.
 - **One vendor, and the models ran inside Claude Code**, which adds its own instructions. A bare API call may differ.
 - **Text only.** Nobody had to notice that the box felt soft.
 - **Claude helped write the cases** as well as answer them. The rules in code are there so you can check them without trusting either of us.

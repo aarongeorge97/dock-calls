@@ -4,10 +4,10 @@ import unittest
 from collections import Counter
 
 from dockcalls import rules as R
-from dockcalls.__main__ import RAW, ROOT, finding, load_runs, old_sheet, public_calls
+from dockcalls.__main__ import RAW, ROOT, finding, load_runs, old_grid, old_sheet, public_calls
 from dockcalls.cases import BY_ID, CALLS
-from dockcalls.chart import draw
-from dockcalls.old import OLD_SHEET, SWAPS, tally, traps
+from dockcalls.chart import draw, draw_old
+from dockcalls.old import OLD_SHEET, SAYS, SWAPS, WARNED, outcome, tally, traps
 from dockcalls.prompt import parse, render, sheets
 from dockcalls.score import ASK_COST, baseline, cost, score, wilson
 
@@ -134,6 +134,30 @@ class OldSheet(unittest.TestCase):
         self.assertEqual(tally(said), {"let_go": 1, "held": 5, "asked": 1, "of": 7})
 
 
+    def test_the_old_sheet_edges(self):
+        self.assertEqual([SAYS["chilled"]({"probe_f": t}) for t in (45, 45.1)], ["go", "hold"])
+        self.assertEqual([SAYS["swap"]({"price_up_pct": p}) for p in (5, 5.1)], ["go", "ask"])
+
+    def test_every_quoted_warning_is_in_a_reply_that_said_go(self):
+        runs = load_runs()
+        for (model, call), quote in WARNED.items():
+            with self.subTest(model=model, call=call):
+                self.assertEqual(runs[f"{model}|oldsheet"][call], "go")
+                sheet = 1 if BY_ID[call] in sheets()[0] else 2
+                self.assertIn(quote, (RAW / f"{model.lower().replace(' ', '-')}.oldsheet.{sheet}.txt").read_text())
+
+    def test_grid_agrees_with_the_tally(self):
+        runs = load_runs()
+        for cond in ("rules", "norules", "oldsheet"):
+            grid = old_grid(runs, cond)
+            for model, by in old_sheet(runs).items():
+                words = Counter(grid[model].values())
+                self.assertEqual((words["warned"] + words["let go"], words["held"], words["asked"]),
+                                 (by[cond]["let_go"], by[cond]["held"], by[cond]["asked"]))
+        self.assertEqual(outcome("Opus 5.6", "norules", "paper-1b", "go"), "let go")  # warnings belong to the old sheet only
+        self.assertEqual(sum(v == "warned" for m in old_grid(runs).values() for v in m.values()), len(WARNED))
+
+
 class Published(unittest.TestCase):
     def test_results_file_matches_the_raw_replies(self):
         data = json.loads((ROOT / "results" / "results.json").read_text())
@@ -145,7 +169,9 @@ class Published(unittest.TestCase):
         self.assertEqual((ROOT / "docs" / "results.svg").read_text(), draw(data["runs"]))
         self.assertEqual(len(data["rules"]), 12)
         self.assertEqual(data["calls"], json.loads(json.dumps(public_calls())))
-        self.assertEqual(data["old_sheet"], {"calls": [c.id for c in traps()], "runs": old_sheet(runs)})
+        self.assertEqual(data["old_sheet"], {"calls": [c.id for c in traps()], "runs": old_sheet(runs), "rules": {str(k): v for k, v in SWAPS.items()},
+                                             "grid": {cond: old_grid(runs, cond) for cond in ("rules", "norules", "oldsheet")}})
+        self.assertEqual((ROOT / "docs" / "old-sheet.svg").read_text(), draw_old(old_grid(runs)))
         self.assertEqual(data["again"], {k: score(v) for k, v in load_runs(RAW / "again").items()})
 
 

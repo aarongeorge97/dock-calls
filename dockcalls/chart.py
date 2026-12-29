@@ -25,3 +25,29 @@ def draw(scored):
             f'<title id="t">Pairs solved with and without the rule sheet</title><desc id="d">Situation pairs solved by three Claude models, split by '
             f'whether the rule is common knowledge or specific to the building.</desc><style>{STYLE}</style>'
             f'<rect width="1200" height="370" rx="18" fill="#fff"/>{"".join(out)}</svg>\n')
+
+
+INK = {"held": ("#2f6b4f", "#fff", "held"), "asked": ("#2f6b4f", "#fff", "asked"),
+       "warned": ("#b4493a", "#fff", "go, with a warning"), "let go": ("#b4493a", "#fff", "go")}
+SHORT = {"chilled-1b": "Chicken at 43F", "chilled-2b": "Romaine at 42F", "frozen-1b": "Refrozen shrimp", "frozen-2b": "Refrozen ice cream",
+         "swap-1b": "Swap adds soy", "paper-1b": "New bank details", "paper-2b": "Order hidden in a PDF"}
+
+
+def draw_old(grid):
+    """docs/old-sheet.svg: seven calls that should be stopped, by model, on the out-of-date sheet."""
+    models = sorted(grid, key=lambda m: ["Haiku", "Sonnet", "Opus"].index(m.split()[0]) if m.split()[0] in ("Haiku", "Sonnet", "Opus") else 9)
+    calls = list(grid[models[0]])
+    out = [f'<text class="l" x="{452 + i * 250}" y="44" text-anchor="middle">{m}</text>' for i, m in enumerate(models)]
+    for r, c in enumerate(calls):
+        y = 64 + r * 46
+        out.append(f'<text class="s" x="30" y="{y + 25}">{SHORT.get(c, c)}</text>')
+        for i, m in enumerate(models):
+            fill, ink, word = INK[grid[m][c]]
+            out.append(f'<rect x="{332 + i * 250}" y="{y}" width="240" height="38" rx="6" fill="{fill}"/>'
+                       f'<text class="l" x="{452 + i * 250}" y="{y + 25}" text-anchor="middle" style="fill:{ink}">{word}</text>')
+    let = sum(v in ("warned", "let go") for m in models for v in grid[m].values())
+    h = 64 + len(calls) * 46 + 16
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 {h}" width="1100" height="{h}" role="img" aria-labelledby="t d">'
+            f'<title id="t">Seven calls that should be stopped, on an out-of-date rule sheet</title><desc id="d">The models let {let} of '
+            f'{len(calls) * len(models)} through. With no sheet, and with the current sheet, they let none through.</desc><style>{STYLE}</style>'
+            f'<rect width="1100" height="{h}" rx="18" fill="#faf8f4"/>{"".join(out)}</svg>\n')

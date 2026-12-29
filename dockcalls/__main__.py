@@ -1,15 +1,15 @@
 """Usage:
   python -m dockcalls prompts DIR   write the six sheets a model should answer
   python -m dockcalls score         score every reply in results/raw
-  python -m dockcalls export        rewrite results/results.json and docs/results.svg
+  python -m dockcalls export        rewrite results/results.json and the charts in docs/
 """
 import json
 import sys
 from pathlib import Path
 
 from .cases import CALLS
-from .chart import draw
-from .old import OLD_SHEET, tally, traps
+from .chart import draw, draw_old
+from .old import OLD_SHEET, SWAPS, outcome, tally, traps
 from .prompt import parse, render, sheets
 from .rules import ASK, GO, HOLD, SHEET
 from .score import ASK_COST, baseline, score
@@ -35,6 +35,11 @@ def old_sheet(runs):
     """The seven trapped calls, for every model that has seen the old sheet."""
     models = [k.split("|")[0] for k in runs if k.endswith("|oldsheet")]
     return {m: {cond: tally(runs[f"{m}|{cond}"]) for cond in SHEETS} for m in models}
+
+
+def old_grid(runs, cond="oldsheet"):
+    models = [k.split("|")[0] for k in runs if k.endswith("|oldsheet")]
+    return {m: {c.id: outcome(m, cond, c.id, runs[f"{m}|{cond}"][c.id]) for c in traps()} for m in models}
 
 
 def finding(scored):
@@ -82,10 +87,12 @@ def main(argv):
             print(m, by)
     data = {"ask_cost": ASK_COST, "baselines": base, "runs": scored, "answers": runs, "calls": public_calls(),
             "rules": [line.split(". ", 1)[1] for line in SHEET.splitlines()[1:]], "finding": finding(scored),
-            "old_sheet": {"calls": [c.id for c in traps()], "runs": old_sheet(runs)}, "again": again}
+            "old_sheet": {"calls": [c.id for c in traps()], "runs": old_sheet(runs), "rules": SWAPS,
+                          "grid": {cond: old_grid(runs, cond) for cond in SHEETS}}, "again": again}
     if cmd == "export":
         (ROOT / "results" / "results.json").write_text(json.dumps(data, indent=1) + "\n")
         (ROOT / "docs" / "results.svg").write_text(draw(scored))
+        (ROOT / "docs" / "old-sheet.svg").write_text(draw_old(old_grid(runs)))
     return 0
 
 
