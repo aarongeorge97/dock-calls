@@ -2,7 +2,9 @@
 
 [![ci](https://github.com/aarongeorge97/dock-calls/actions/workflows/ci.yml/badge.svg)](https://github.com/aarongeorge97/dock-calls/actions/workflows/ci.yml) [![codeql](https://github.com/aarongeorge97/dock-calls/actions/workflows/codeql.yml/badge.svg)](https://github.com/aarongeorge97/dock-calls/actions/workflows/codeql.yml)
 
-**Can an AI make the calls on a food distributor's dock? And how much of the answer is in rules nobody wrote down?**
+**Can an AI make the calls on a food distributor's dock? Three Claude models knew the food safety. They did not know the building. With the building's rules on one page, the smallest model solved 22 of 24 pairs. The largest without the page solved 16.**
+
+<sub>Invented cases. One run per setup, two setups repeated.</sub>
 
 <p align="center"><img src="docs/results.svg" alt="Without the rule sheet, three Claude models solved 10 to 11 of 11 pairs where the rule is common knowledge, but 2 to 6 of 13 where only the building knows it. With the sheet, 11 to 13 of 13." width="100%"></p>
 
