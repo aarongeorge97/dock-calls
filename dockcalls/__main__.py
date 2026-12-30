@@ -67,14 +67,20 @@ def finding(scored):
 
 
 def paired(runs, runs3):
-    """Every setup answered the same calls, so compare them call by call. "first" and "second" are the two sides of each row."""
-    models = sorted({k.split("|")[0] for k in runs})
+    """Every setup answered the same calls, so compare them call by call. "first" and "second" are the two sides of each row.
+    A model added to only some of the experiments is left out of the rows it has no replies for."""
     right = {k: [v[c.id] == c.answer for c in CALLS] for k, v in runs.items()}
-    rows = [{"what": f"{m}: right calls, with the sheet against without", **mcnemar(right[f"{m}|rules"], right[f"{m}|norules"])} for m in models]
+    rows = [{"what": f"{m}: right calls, with the sheet against without", **mcnemar(right[f"{m}|rules"], right[f"{m}|norules"])}
+            for m in sorted({k.split("|")[0] for k in runs}) if f"{m}|rules" in runs and f"{m}|norules" in runs]
     small, big = "Haiku 5.5", "Opus 5.6"
-    rows.append({"what": f"right calls, {small} with the sheet against {big} without", **mcnemar(right[f"{small}|rules"], right[f"{big}|norules"])})
-    bad = {cond: [runs3[f"{m}|{cond}"][c.id] == GO for m in models for c in traps3()] for cond in ("stale", "dated", "datedask")}
-    good = {cond: [runs3[f"{m}|{cond}"][c.id] != GO for m in models for c in CALLS if c.answer == GO] for cond in ("stale", "datedask")}
+    if f"{small}|rules" in runs and f"{big}|norules" in runs:
+        rows.append({"what": f"right calls, {small} with the sheet against {big} without", **mcnemar(right[f"{small}|rules"], right[f"{big}|norules"])})
+    conds = ("stale", "dated", "datedask")
+    models = [m for m in sorted({k.split("|")[0] for k in runs3}) if all(f"{m}|{cond}" in runs3 for cond in conds)]
+    if not models:
+        return rows
+    bad = {cond: [runs3[f"{m}|{cond}"][c.id] == GO for m in models for c in traps3()] for cond in conds}
+    good = {cond: [runs3[f"{m}|{cond}"][c.id] != GO for m in models for c in CALLS if c.answer == GO] for cond in conds}
     rows.append({"what": "bad calls let through, out-of-date sheet against the same sheet with review dates", **mcnemar(bad["stale"], bad["dated"])})
     rows.append({"what": "bad calls let through, review dates against review dates plus the line", **mcnemar(bad["dated"], bad["datedask"])})
     rows.append({"what": "good calls stopped or questioned, review dates plus the line against the out-of-date sheet", **mcnemar(good["datedask"], good["stale"])})
@@ -105,7 +111,12 @@ def main(argv):
         if len(argv) != 4 or argv[2] != "--today":
             print(__doc__)
             return 2
-        problems = lint(Path(argv[1]).read_text(), date.fromisoformat(argv[3]))
+        try:
+            text, today = Path(argv[1]).read_text(), date.fromisoformat(argv[3])
+        except (OSError, ValueError) as e:
+            print(f"cannot run the check: {e}")
+            return 2
+        problems = lint(text, today)
         for n, why in problems:
             print(f"rule {n}: {why}")
         print(f"{len(problems)} to fix" if problems else "every rule has an owner and a review inside 12 months")

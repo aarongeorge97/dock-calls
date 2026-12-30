@@ -35,6 +35,9 @@ BUGS += [
     ("sheetlint.py", "if not owner or not owner.group(1).strip():", "if not owner:"),
     ("sheetlint.py", "if age < 0:", "if False:"),
     ("sheetlint.py", "if not seen:", "if False:"),
+    ("sheetlint.py", "(?!Last reviewed)", ""),
+    ("sheetlint.py", "if n in seen:", "if False:"),
+    ("__main__.py", "if all(f\"{m}|{cond}\" in runs3 for cond in conds)", ""),
 ]
 # fmt: on
 

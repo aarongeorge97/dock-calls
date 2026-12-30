@@ -7,8 +7,8 @@ import re
 from datetime import date
 
 MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"]
-RULE = re.compile(r"^(\d+)\.\s+(.*)$")
-OWNER = re.compile(r"\[[^\]]*Owner:\s*([^.\]]*)", re.I)
+RULE = re.compile(r"^(?:[-*]\s+)?(\d+)[.)]\s+(.*)$")
+OWNER = re.compile(r"\[[^\]]*Owner:\s*((?:(?!Last reviewed)[^.\]])*)", re.I)
 REVIEWED = re.compile(r"\[[^\]]*Last reviewed:\s*([A-Za-z]+)\s+(\d{4})", re.I)
 
 
@@ -20,13 +20,15 @@ def lint(text, today):
     """Returns [(rule number, what is wrong)]. An empty list means the sheet passes."""
     if not isinstance(today, date):
         raise TypeError("today must be a date, so the answer does not depend on when the check runs")
-    problems, seen = [], 0
+    problems, seen = [], []
     for line in text.splitlines():
         m = RULE.match(line.strip())
         if not m:
             continue
-        seen += 1
         n, owner, when = int(m.group(1)), OWNER.search(line), REVIEWED.search(line)
+        if n in seen:
+            problems.append((n, "this rule number is used twice"))
+        seen.append(n)
         if not owner or not owner.group(1).strip():
             problems.append((n, "no owner"))
         if not when:

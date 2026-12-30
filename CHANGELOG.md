@@ -1,8 +1,12 @@
 # Changelog
 
+## 0.4.1 (2026-12-30)
+
+Fixes from a review of 0.4.0. Adding a model with only some of the runs no longer stops `score`. The rule-sheet check no longer reads the next label as an owner, and now reads list marks, reports a repeated rule number, and prints a plain message for a missing file or a bad date. 41 tests, 54 planted bugs. No published number changed.
+
 ## 0.4.0 (2026-12-30)
 
-An exact paired test for every comparison the write-up makes, with the limits stated. A rule-sheet template and `python -m dockcalls lint` to find rules with no owner or no review in 12 months. The planted-bug check is now in the repo (`tools/planted_bugs.py`, 51 bugs) and runs in CI. Type checking with ty and a zizmor audit of the workflows. 38 tests. No published number changed.
+An exact paired test for seven of the comparisons the write-up makes, with the limits stated. A rule-sheet template and `python -m dockcalls lint` to find rules with no owner or no review in 12 months. The planted-bug check is now in the repo (`tools/planted_bugs.py`, 51 bugs) and runs in CI. Type checking with ty and a zizmor audit of the workflows. 38 tests. No published number changed.
 
 ## 0.3.0 (2026-12-30)
 

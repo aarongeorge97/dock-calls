@@ -258,6 +258,15 @@ class Paired(unittest.TestCase):
         self.assertEqual((r["n"], r["only_first"] - r["only_second"]), (72, 38 - 2))
         self.assertTrue(all(0 < r["p"] <= 1 for r in rows.values()))
 
+    def test_a_model_with_only_some_of_the_runs_does_not_break_it(self):
+        runs, runs3 = load_runs(), load_runs(RAW / "third")
+        before = paired(runs, runs3)
+        added = {**runs, "New 1|rules": runs["Haiku 5.5|rules"], "New 1|norules": runs["Haiku 5.5|norules"]}
+        self.assertEqual([r for r in paired(added, runs3) if not r["what"].startswith("New 1")], before)
+        self.assertEqual(len(paired(added, runs3)), len(before) + 1)
+        self.assertEqual(len(paired(runs, {})), 4)
+        self.assertEqual(paired(runs, {**runs3, "New 1|stale": runs3["Haiku 5.5|stale"]}), before)
+
 
 class SheetLint(unittest.TestCase):
     TODAY = date(2027, 1, 15)
@@ -284,6 +293,14 @@ class SheetLint(unittest.TestCase):
         self.assertEqual(lint("5. Probe it. [Owner: QA. Last reviewed: March 2027]", self.TODAY), [(5, "review date is in the future")])
         self.assertEqual(lint("a heading and no rules", self.TODAY), [(0, "no numbered rules found")])
 
+    def test_the_next_label_is_not_an_owner(self):
+        self.assertEqual(lint("1. Probe it. [Owner: Last reviewed: March 2026]", self.TODAY), [(1, "no owner")])
+
+    def test_list_marks_and_repeated_numbers(self):
+        good = "[Owner: QA. Last reviewed: March 2026]"
+        self.assertEqual(lint(f"- 1. Probe it. {good}\n2) Weigh it. {good}", self.TODAY), [])
+        self.assertEqual(lint(f"1. Probe it. {good}\n1. Weigh it. {good}", self.TODAY), [(1, "this rule number is used twice")])
+
     def test_the_date_must_be_given(self):
         with self.assertRaises(TypeError):
             lint("1. Probe it.", "2027-01-15")
@@ -301,6 +318,8 @@ class SheetLint(unittest.TestCase):
             sheet.write_text("1. Probe it. [Owner: QA lead. Last reviewed: December 2026]\n")
             self.assertEqual(main(["lint", str(sheet), "--today", "2027-01-15"]), 0)
             self.assertEqual(main(["lint", str(sheet)]), 2)
+            self.assertEqual(main(["lint", str(sheet), "--today", "jan"]), 2)
+            self.assertEqual(main(["lint", str(sheet) + ".gone", "--today", "2027-01-15"]), 2)
         finally:
             sheet.unlink(missing_ok=True)
 

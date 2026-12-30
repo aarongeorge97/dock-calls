@@ -131,14 +131,14 @@ python -m unittest discover -s tests -t .
 
 To add a model, give it each sheet in a fresh conversation, save the replies as `results/raw/<model>.<rules|norules|oldsheet>.<1|2>.txt`, and run `score`. The two halves of a pair are always on different sheets.
 
-Python 3.10+, standard library only. 38 tests.
+Python 3.10+, standard library only. 41 tests.
 
 ```bash
-python tools/planted_bugs.py                   # plant 51 bugs, one at a time; the tests must catch each
+python tools/planted_bugs.py                   # plant 54 bugs, one at a time; the tests must catch each
 python -m dockcalls lint docs/my-sheet.txt --today 2027-01-15   # check your own rule sheet
 ```
 
-The first command changes one line in a copy of the code, runs the tests, and repeats for 51 different bugs. It prints `51 of 51 planted bugs caught` and runs in CI on every push. Two bugs survived the first time it was tried, and each became a new test.
+The first command changes one line in a copy of the code, runs the tests, and repeats for 54 different bugs. It prints `54 of 54 planted bugs caught` and runs in CI on every push. Two bugs survived the first time it was tried, and each became a new test.
 
 ## How the runs were done
 
