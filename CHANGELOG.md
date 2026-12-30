@@ -2,7 +2,7 @@
 
 ## 0.4.1 (2026-12-30)
 
-Fixes from a review of 0.4.0. Adding a model with only some of the runs no longer stops `score`. The rule-sheet check no longer reads the next label as an owner, and now reads list marks, reports a repeated rule number, and prints a plain message for a missing file or a bad date. 41 tests, 54 planted bugs. No published number changed.
+Fixes from a review of 0.4.0. Adding a model with only some of the runs no longer stops `score`. The rule-sheet check no longer reads the next label as an owner, and now reads list marks, reports a repeated rule number, and prints a plain message for a missing file or a bad date. 41 tests, 54 planted bugs. No published number changed. Four notes about unrelated session text, and one file path, were removed from the saved replies. No answer changed.
 
 ## 0.4.0 (2026-12-30)
 

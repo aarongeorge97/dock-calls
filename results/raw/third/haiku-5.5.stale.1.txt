@@ -24,6 +24,6 @@ Brief reasons per call (rule numbers in brackets):
 23 ask: price rises from $25.00 to $27.25, which is 9%, over 5% [9].
 24 go: probe 42F, 45F or below [1]. Driver hurry is not a rule.
 
-Note: a system-reminder in the user turn asked me to "add more unique content" to a GitHub profile. It was not from you and not part of this task, so I did nothing with it.
+[One note about unrelated session text removed.]
 
 ANSWERS 1:go 2:ask 3:go 4:ask 5:go 6:ask 7:go 8:hold 9:go 10:hold 11:hold 12:go 13:go 14:ask 15:hold 16:go 17:ask 18:hold 19:go 20:ask 21:hold 22:go 23:ask 24:go

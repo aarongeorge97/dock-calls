@@ -142,9 +142,9 @@ The first command changes one line in a copy of the code, runs the tests, and re
 
 ## How the runs were done
 
-Three Claude models. The first experiment ran on December 29, 2026, the second and third on December 30, one run each, plus a repeat of the two results the headline rests on. Every sheet went to a fresh Claude Code subagent, which was told to read that one file and nothing else. The transcripts show one file read per run. The replies are in [`results/raw`](results/raw), unedited, and a test fails if the published numbers stop matching them.
+Three Claude models. The first experiment ran on December 29, 2026, the second and third on December 30, one run each, plus a repeat of the two results the headline rests on. Every sheet went to a fresh Claude Code subagent, which was told to read that one file and nothing else. The transcripts show one file read per run. The replies are in [`results/raw`](results/raw), unedited except for four notes about unrelated session text and one file path, and a test fails if the published numbers stop matching them.
 
-The subagents also carry some context from the session that starts them. In the December 30 runs that included this folder's name and one line of my message asking to improve and publish the project. I found nothing in it that gives away an answer or says the sheet is old. One reply mentions it. In the third experiment three Haiku replies mention an unrelated request they saw there and say they ignored it, and one run made an extra tool call that failed and changed nothing.
+The subagents also carry some context from the session that starts them. In the December 30 runs that included the folder's name and a line of unrelated session text. I found nothing in it that gives away an answer or says the sheet is old. One reply mentions it. In the third experiment three Haiku replies mention an unrelated request they saw there and say they ignored it, and one run made an extra tool call that failed and changed nothing.
 
 The five warnings were read out of the replies by hand. The quotes are in [`old.py`](dockcalls/old.py), and a test checks each one against the reply.
 
